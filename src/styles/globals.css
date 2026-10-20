@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colour tokens (RGB channels) — see tailwind.config.js. Light is the default; `.dark` on <html> switches. */
+@layer base {
+  :root {
+    --canvas: 255 255 255;
+    --canvas-2: 240 249 242;
+    --surface: 255 255 255;
+    --surface-2: 236 247 239;
+    --ink: 17 24 39;
+    --ink-2: 31 41 55;
+    --body: 55 65 81;
+    --muted: 75 85 99;
+    --subtle: 107 114 128;
+    --faint: 156 163 175;
+    --line: 17 24 39;
+    color-scheme: light;
+  }
+
+  .dark {
+    --canvas: 7 15 10;
+    --canvas-2: 11 22 15;
+    --surface: 17 30 21;
+    --surface-2: 25 42 30;
+    --ink: 255 255 255;
+    --ink-2: 229 229 229;
+    --body: 212 212 212;
+    --muted: 163 163 163;
+    --subtle: 115 115 115;
+    --faint: 82 82 82;
+    --line: 255 255 255;
+    color-scheme: dark;
+  }
+
+  /* Slightly larger type on big monitors so wide layouts don't feel tiny */
+  @media (min-width: 1920px) {
+    html { font-size: 17px; }
+  }
+
+  @keyframes nav-progress {
+    from { width: 0; }
+    to { width: 90%; }
+  }
+
+  body {
+    @apply bg-canvas text-body antialiased;
+    font-family: var(--font-bangla), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold text-ink;
+  }
+}
+
+@layer components {
+  /* Green gradient card used on the home page (prayer, goal, dua, hadith) */
+  .card-green {
+    @apply rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-lg shadow-brand-900/10;
+  }
+  .card-soft {
+    @apply rounded-3xl bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-900/40 dark:to-brand-800/30;
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+}
+
+/* Arabic Quran/hadith text. Outside @layer so its line-height beats text-xl/2xl utilities. */
+.arabic {
+  font-family: var(--font-arabic), 'Amiri', serif;
+  direction: rtl;
+  line-height: 2.1;
+}
+
+/* Scroll reveal (src/components/deen/Reveal.jsx). Only hidden when JS runs (html.js), so the
+   page still shows everything without JavaScript. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.js .reveal[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Islamic eight-point-star pattern (white lines) for dark green sections */
+.bg-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.2'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3Cpath d='M0 40h14M66 40h14M40 0v14M40 66v14'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Same pattern in green for light sections */
+.bg-pattern-light {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23008c2f' stroke-opacity='0.07' stroke-width='1.2'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3Cpath d='M0 40h14M66 40h14M40 0v14M40 66v14'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Gold gradient text for headings */
+.text-gold {
+  background: linear-gradient(90deg, #fcd34d, #fbbf24, #fde68a, #fbbf24);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

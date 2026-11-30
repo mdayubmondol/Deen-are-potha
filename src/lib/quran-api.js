@@ -1,4 +1,5 @@
 // AlQuran Cloud API (server side, cached — the Quran text never changes)
+import { toBanglaUccharon } from './bn-transliterate';
 const BASE = 'https://api.alquran.cloud/v1';
 const DAY = 24 * 60 * 60;
 
@@ -17,9 +18,9 @@ export async function getSurahList() {
   }
 }
 
-// Arabic + Bangla (Muhiuddin Khan) side by side
+// Arabic + Bangla (Muhiuddin Khan) + Bangla uccharon (from the Latin transliteration) side by side
 export async function getSurah(number) {
-  const [arabic, bangla] = await get(`/surah/${number}/editions/quran-simple,bn.bengali`);
+  const [arabic, bangla, latin] = await get(`/surah/${number}/editions/quran-simple,bn.bengali,en.transliteration`);
   return {
     ...arabic,
     ayahs: arabic.ayahs.map((a, i) => ({
@@ -27,6 +28,7 @@ export async function getSurah(number) {
       numberInSurah: a.numberInSurah,
       arabic: a.text.replace(/^﻿/, ''),
       bangla: bangla.ayahs[i]?.text || '',
+      uccharon: toBanglaUccharon(latin?.ayahs[i]?.text),
       sajda: Boolean(a.sajda),
     })),
   };
@@ -34,7 +36,7 @@ export async function getSurah(number) {
 
 // A para (juz): ayahs grouped by surah
 export async function getJuz(number) {
-  const [arabic, bangla] = await Promise.all([get(`/juz/${number}/quran-simple`), get(`/juz/${number}/bn.bengali`)]);
+  const [arabic, bangla, latin] = await Promise.all([get(`/juz/${number}/quran-simple`), get(`/juz/${number}/bn.bengali`), get(`/juz/${number}/en.transliteration`).catch(() => null)]);
   return arabic.ayahs.map((a, i) => ({
     number: a.number,
     numberInSurah: a.numberInSurah,
@@ -42,6 +44,7 @@ export async function getJuz(number) {
     surahName: a.surah.name,
     arabic: a.text.replace(/^﻿/, ''),
     bangla: bangla.ayahs[i]?.text || '',
+    uccharon: toBanglaUccharon(latin?.ayahs[i]?.text),
     sajda: Boolean(a.sajda),
   }));
 }

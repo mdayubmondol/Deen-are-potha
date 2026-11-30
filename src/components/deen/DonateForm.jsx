@@ -7,8 +7,11 @@ import useSession from '@/hooks/useSession';
 
 const inputClass = 'w-full rounded-xl border border-line/15 bg-canvas px-4 py-2.5 text-ink outline-none focus:border-brand-500';
 
-// Online donation through SSLCommerz (card, bKash, Nagad, Rocket, internet banking — whatever the gateway offers)
-export default function DonateForm({ presets = [100, 500, 1000, 5000], minAmount = 10 }) {
+const GATEWAY_NAMES = { sslcommerz: 'SSLCommerz', paystation: 'PayStation' };
+
+// Online donation through the gateway chosen in Dashboard → Donations (SSLCommerz or PayStation):
+// card, bKash, Nagad, Rocket, internet banking — whatever the gateway offers
+export default function DonateForm({ presets = [100, 500, 1000, 5000], minAmount = 10, gateway = 'sslcommerz' }) {
   const [amount, setAmount] = useState(String(presets[1] || presets[0] || 500));
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' });
   const user = useSession(); // signed-in donors: blanks are filled from the account and the donation shows on /profile
@@ -21,6 +24,7 @@ export default function DonateForm({ presets = [100, 500, 1000, 5000], minAmount
     setBusy(true);
     setError('');
     try {
+      // Starts the payment on whichever gateway is active (the route name is historical)
       const res = await fetch('/api/donations/sslcommerz/init', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -28,7 +32,7 @@ export default function DonateForm({ presets = [100, 500, 1000, 5000], minAmount
       });
       const data = await res.json();
       if (!data.success) throw new Error(data.message);
-      window.location.href = data.data.url; // SSLCommerz payment page
+      window.location.href = data.data.url; // gateway payment page
     } catch (err) {
       setError(err.message || 'পেমেন্ট শুরু করা যায়নি।');
       setBusy(false);
@@ -73,7 +77,7 @@ export default function DonateForm({ presets = [100, 500, 1000, 5000], minAmount
       <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 py-3.5 text-lg font-bold text-brand-900 transition hover:bg-amber-300 disabled:opacity-60">
         <FaLock aria-hidden /> {busy ? 'পেমেন্ট পেজে নেওয়া হচ্ছে…' : `৳${toBn(Number(amount || 0).toLocaleString('en-IN'))} অনুদান দিন`}
       </button>
-      <p className="text-center text-xs text-subtle">SSLCommerz-এর নিরাপদ পেমেন্ট গেটওয়ে — কার্ড, বিকাশ, নগদ, রকেট ও ইন্টারনেট ব্যাংকিং।{user ? ' অনুদানটি আপনার প্রোফাইলের ইতিহাসে দেখা যাবে।' : ' লগইন করে দিলে প্রোফাইলে অনুদানের ইতিহাস দেখতে পাবেন।'}</p>
+      <p className="text-center text-xs text-subtle">{GATEWAY_NAMES[gateway] || 'SSLCommerz'}-এর নিরাপদ পেমেন্ট গেটওয়ে — কার্ড, বিকাশ, নগদ, রকেট ও ইন্টারনেট ব্যাংকিং।{user ? ' অনুদানটি আপনার প্রোফাইলের ইতিহাসে দেখা যাবে।' : ' লগইন করে দিলে প্রোফাইলে অনুদানের ইতিহাস দেখতে পাবেন।'}</p>
     </form>
   );
 }

@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { FaHistory, FaPaperPlane, FaPlus, FaRobot } from 'react-icons/fa';
 import { cn } from '@/lib/utils';
 import { formatPostDate } from './ContentCards';
+import AiAnswer from './AiAnswer';
 
 const SUGGESTIONS = [
   'নামাজে সূরা ফাতিহা ভুলে গেলে কী করতে হবে?',
@@ -11,9 +12,6 @@ const SUGGESTIONS = [
   'রোজা ভঙ্গের কারণগুলো কী কী?',
   'ঘুমানোর আগে কোন আমলগুলো সুন্নত?',
 ];
-
-// Light cleanup of markdown the model may send (**bold**, "* item")
-const clean = (text) => text.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^\s*[*-]\s+/gm, '• ');
 
 // Signed-in users only (the proxy sends visitors to /login). Every Q&A is saved on the server;
 // "আমার আগের প্রশ্ন" lists this user's previous questions.
@@ -112,7 +110,7 @@ export default function DeenChat() {
               <summary className="cursor-pointer font-semibold text-ink">
                 {h.question} <span className="ml-2 text-xs font-normal text-subtle">{formatPostDate(h.createdAt)}</span>
               </summary>
-              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-body">{clean(h.answer)}</p>
+              <div className="mt-2 text-sm text-body"><AiAnswer text={h.answer} /></div>
             </details>
           ))}
         </div>
@@ -135,8 +133,8 @@ export default function DeenChat() {
           )}
           {messages.map((m, i) => (
             <div key={i} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-              <div className={cn('max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-3 leading-relaxed', m.role === 'user' ? 'rounded-br-sm bg-brand-600 text-white' : 'rounded-bl-sm bg-canvas-2 text-body')}>
-                {m.role === 'model' ? clean(m.text) : m.text}
+              <div className={cn('min-w-0 max-w-[85%] rounded-2xl px-4 py-3 leading-relaxed', m.role === 'user' ? 'whitespace-pre-line rounded-br-sm bg-brand-600 text-white' : 'rounded-bl-sm bg-canvas-2 text-body')}>
+                {m.role === 'model' ? <AiAnswer text={m.text} /> : m.text}
               </div>
             </div>
           ))}

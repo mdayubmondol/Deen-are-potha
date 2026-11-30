@@ -1,5 +1,5 @@
 // Donations: payment methods + transparency figures (Setting 'donation', edited in Dashboard → Donations)
-// and online payments through SSLCommerz (Donation model).
+// and online payments through SSLCommerz or PayStation (Donation model).
 import crypto from 'node:crypto';
 import connectDB from '@/lib/db';
 import Setting from '@/models/Setting';
@@ -20,9 +20,14 @@ const DEFAULTS = {
     { id: 'nagad', kind: 'mobile', name: 'নগদ', accountType: 'Personal', number: TRANSPARENCY.methods[1].number, enabled: true },
     { id: 'rocket', kind: 'mobile', name: 'রকেট', accountType: 'Personal', number: TRANSPARENCY.methods[2].number, enabled: true },
   ],
+  // `enabled`, `presets` and `minAmount` here apply to online donations whichever gateway is active
   sslcommerz: { enabled: false, sandbox: true, storeId: '', storePassword: '', presets: [100, 500, 1000, 5000], minAmount: 10 },
+  // Which gateway takes online donations
+  gateway: 'paystation',
+  paystation: { sandbox: true, merchantId: '', password: '', payWithCharge: false },
   transparency: { offlineCollected: TRANSPARENCY.collected, expenses: TRANSPARENCY.expenses },
 };
+export const GATEWAYS = ['sslcommerz', 'paystation'];
 
 async function readStored() {
   await connectDB();
@@ -31,9 +36,14 @@ async function readStored() {
   return {
     methods: v.methods || DEFAULTS.methods,
     sslcommerz: { ...DEFAULTS.sslcommerz, ...(v.sslcommerz || {}) },
+    gateway: GATEWAYS.includes(v.gateway) ? v.gateway : DEFAULTS.gateway,
+    paystation: { ...DEFAULTS.paystation, ...(v.paystation || {}) },
     transparency: { ...DEFAULTS.transparency, ...(v.transparency || {}) },
   };
 }
+
+// The active gateway has its credentials filled in
+const gatewayReady = (s) => (s.gateway === 'paystation' ? Boolean(s.paystation.merchantId && s.paystation.password) : Boolean(s.sslcommerz.storeId && s.sslcommerz.storePassword));
 
 // Money received online (paid SSLCommerz donations)
 async function onlineTotal() {
@@ -49,28 +59,29 @@ export async function getPublicDonationInfo() {
     const spent = s.transparency.expenses.reduce((t, e) => t + (Number(e.amount) || 0), 0);
     const collected = (Number(s.transparency.offlineCollected) || 0) + online.total;
     return {
-      methods: s.methods.filter((m) => m.enabled),
-      online: { enabled: Boolean(s.sslcommerz.enabled && s.sslcommerz.storeId), presets: s.sslcommerz.presets, minAmount: s.sslcommerz.minAmount },
+      // Manual send-money methods are no longer shown on the site (online donations only)
+      online: { enabled: Boolean(s.sslcommerz.enabled && gatewayReady(s)), gateway: s.gateway, presets: s.sslcommerz.presets, minAmount: s.sslcommerz.minAmount },
       transparency: { collected, spent, deficit: collected - spent, expenses: s.transparency.expenses, onlineCount: online.count },
     };
   } catch (error) {
     console.error('Donation info failed:', error.message);
     const spent = DEFAULTS.transparency.expenses.reduce((t, e) => t + e.amount, 0);
     return {
-      methods: DEFAULTS.methods,
-      online: { enabled: false, presets: DEFAULTS.sslcommerz.presets, minAmount: DEFAULTS.sslcommerz.minAmount },
+      online: { enabled: false, gateway: DEFAULTS.gateway, presets: DEFAULTS.sslcommerz.presets, minAmount: DEFAULTS.sslcommerz.minAmount },
       transparency: { collected: DEFAULTS.transparency.offlineCollected, spent, deficit: DEFAULTS.transparency.offlineCollected - spent, expenses: DEFAULTS.transparency.expenses, onlineCount: 0 },
     };
   }
 }
 
-// Admin: everything, with the store password masked
+// Admin: everything, with the gateway passwords masked
 export async function getDonationSettings() {
   const s = await readStored();
   const password = s.sslcommerz.storePassword ? decrypt(s.sslcommerz.storePassword) : '';
+  const psPassword = s.paystation.password ? decrypt(s.paystation.password) : '';
   return toPlain({
     ...s,
     sslcommerz: { ...s.sslcommerz, storePassword: '', hasPassword: Boolean(password), passwordPreview: password ? `••••${password.slice(-3)}` : '' },
+    paystation: { ...s.paystation, password: '', hasPassword: Boolean(psPassword), passwordPreview: psPassword ? `••••${psPassword.slice(-3)}` : '' },
     online: await onlineTotal(),
   });
 }
@@ -109,8 +120,22 @@ export async function saveDonationSettings(input = {}, { userId } = {}) {
     presets: presets.length ? presets : DEFAULTS.sslcommerz.presets,
     minAmount: Math.max(10, num(ssl.minAmount ?? current.sslcommerz.minAmount, 1e6)),
   };
-  if (sslcommerz.enabled && (!sslcommerz.storeId || !sslcommerz.storePassword)) {
-    throw new HttpError(400, 'Enter the SSLCommerz Store ID and Store Password before turning online payment on.');
+  const gateway = GATEWAYS.includes(input.gateway) ? input.gateway : current.gateway;
+  const ps = input.paystation || {};
+  const paystation = {
+    sandbox: ps.sandbox === undefined ? current.paystation.sandbox : Boolean(ps.sandbox),
+    merchantId: ps.merchantId === undefined ? current.paystation.merchantId : str(ps.merchantId, 100),
+    // Empty = keep the saved password; `removePassword` clears it
+    password: ps.removePassword ? '' : ps.password ? encrypt(str(ps.password, 200)) : current.paystation.password,
+    payWithCharge: ps.payWithCharge === undefined ? current.paystation.payWithCharge : Boolean(ps.payWithCharge),
+  };
+  if (sslcommerz.enabled && !gatewayReady({ gateway, sslcommerz, paystation })) {
+    throw new HttpError(
+      400,
+      gateway === 'paystation'
+        ? 'Enter the PayStation Merchant ID and Password before turning online payment on.'
+        : 'Enter the SSLCommerz Store ID and Store Password before turning online payment on.'
+    );
   }
 
   const t = input.transparency || {};
@@ -122,7 +147,7 @@ export async function saveDonationSettings(input = {}, { userId } = {}) {
       .slice(0, 30),
   };
 
-  await Setting.updateOne({ key: KEY }, { $set: { value: { methods, sslcommerz, transparency }, updatedBy: userId } }, { upsert: true });
+  await Setting.updateOne({ key: KEY }, { $set: { value: { methods, sslcommerz, gateway, paystation, transparency }, updatedBy: userId } }, { upsert: true });
   return getDonationSettings();
 }
 
@@ -137,20 +162,31 @@ async function sslConfig() {
   return { ...sslcommerz, storePassword: password };
 }
 
-// Creates a pending donation and returns SSLCommerz's payment page URL
+// Checks the amount, creates a pending donation and returns the payment page URL of the active gateway.
 // `user` = signed-in donor (optional) — their name/email/mobile fill in blanks and the donation is linked to them
 export async function startOnlineDonation(body, origin, user) {
-  const config = await sslConfig();
+  const s = await readStored();
+  if (!s.sslcommerz.enabled || !gatewayReady(s)) throw new HttpError(503, 'অনলাইন পেমেন্ট এখন চালু নেই।');
   const amount = num(body.amount, 1e7);
-  if (amount < config.minAmount) throw new HttpError(400, `ন্যূনতম অনুদান ${config.minAmount} টাকা।`);
-  const name = str(body.name, 100) || user?.name || 'Anonymous';
-  const phone = str(body.phone, 20) || user?.mobile || '01700000000';
-  const email = str(body.email, 160).toLowerCase() || user?.email || 'donor@example.com';
+  if (amount < s.sslcommerz.minAmount) throw new HttpError(400, `ন্যূনতম অনুদান ${s.sslcommerz.minAmount} টাকা।`);
+  const donor = {
+    amount,
+    name: str(body.name, 100) || user?.name || 'Anonymous',
+    phone: str(body.phone, 20) || user?.mobile || '01700000000',
+    email: str(body.email, 160).toLowerCase() || user?.email || 'donor@example.com',
+    message: str(body.message, 500),
+  };
   const tranId = `DEP-${Date.now()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-
-  await Donation.create({ tranId, user: user?._id, amount, name, email, phone, message: str(body.message, 500), sandbox: config.sandbox });
-
   const base = siteConfig.url.startsWith('http://localhost') ? origin : siteConfig.url;
+  if (s.gateway === 'paystation') return startPayStation({ tranId, donor, user, base });
+  return startSslCommerz({ tranId, donor, user, base });
+}
+
+async function startSslCommerz({ tranId, donor, user, base }) {
+  const config = await sslConfig();
+  const { amount, name, phone, email } = donor;
+  await Donation.create({ tranId, user: user?._id, ...donor, gateway: 'sslcommerz', sandbox: config.sandbox });
+
   const form = new URLSearchParams({
     store_id: config.storeId,
     store_passwd: config.storePassword,
@@ -202,13 +238,98 @@ export async function confirmOnlineDonation({ tranId, valId }) {
   return donation;
 }
 
+// ---------- PayStation ----------
+// POST /initiate-payment (form encoded, merchantId + password in the body) → { status_code: '200', status: 'success', payment_url }
+// POST /transaction-status (form encoded invoice_number, merchantId header) → { status_code: '200', status: 'success', data: { trx_status, trx_id, ... } }
+// Our tranId is sent as PayStation's invoice_number (it must be unique per attempt).
+
+const PS_BASE = (sandbox) => (sandbox ? 'https://sandbox.paystation.com.bd' : 'https://api.paystation.com.bd');
+
+async function psConfig() {
+  const { paystation } = await readStored();
+  const password = paystation.password ? decrypt(paystation.password) : '';
+  if (!paystation.merchantId || !password) throw new HttpError(503, 'অনলাইন পেমেন্ট এখন চালু নেই।');
+  return { ...paystation, password };
+}
+
+async function psPost(config, path, fields, headers = {}) {
+  const res = await fetch(`${PS_BASE(config.sandbox)}${path}`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', ...headers },
+    body: new URLSearchParams(fields),
+    signal: AbortSignal.timeout(30000),
+  });
+  const data = await res.json().catch(() => ({}));
+  return { data, accepted: String(data.status_code) === '200' && String(data.status).toLowerCase() === 'success' };
+}
+
+// Local 11-digit mobile number (PayStation expects 01XXXXXXXXX)
+function bdPhone(phone) {
+  let digits = String(phone || '').replace(/\D+/g, '');
+  if (digits.startsWith('880') && digits.length > 11) digits = digits.slice(3);
+  if (digits.length === 10 && digits.startsWith('1')) digits = `0${digits}`;
+  return /^01\d{9}$/.test(digits) ? digits : '01700000000';
+}
+
+async function startPayStation({ tranId, donor, user, base }) {
+  const config = await psConfig();
+  await Donation.create({ tranId, user: user?._id, ...donor, gateway: 'paystation', sandbox: config.sandbox });
+  const { data, accepted } = await psPost(config, '/initiate-payment', {
+    merchantId: config.merchantId,
+    password: config.password,
+    invoice_number: tranId,
+    currency: 'BDT',
+    payment_amount: donor.amount.toFixed(2),
+    pay_with_charge: config.payWithCharge ? '1' : '0', // 1 = donor pays the gateway charge
+    reference: tranId,
+    cust_name: donor.name,
+    cust_phone: bdPhone(donor.phone),
+    cust_email: donor.email,
+    cust_address: 'Bangladesh',
+    callback_url: `${base}/api/donations/paystation/callback`,
+    checkout_items: 'Donation - Deen er Pothe',
+  });
+  if (!accepted || !data.payment_url) {
+    await Donation.updateOne({ tranId }, { status: 'failed' });
+    console.error('PayStation init failed:', data.status_code, data.message);
+    throw new HttpError(502, 'পেমেন্ট শুরু করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।');
+  }
+  return { url: data.payment_url, tranId };
+}
+
+const PS_CANCELLED = ['cancel', 'cancelled', 'canceled', 'aborted'];
+
+// Called from the PayStation callback (browser return or IPN). Never trusts the callback itself:
+// asks PayStation's transaction-status API, then checks the invoice number and amount.
+export async function confirmPayStationDonation({ invoiceNumber, reportedStatus = '' }) {
+  const donation = await Donation.findOne({ tranId: invoiceNumber, gateway: 'paystation' });
+  if (!donation) return null;
+  if (donation.status === 'paid') return donation;
+  const config = await psConfig();
+  const { data, accepted } = await psPost(config, '/transaction-status', { invoice_number: invoiceNumber }, { merchantId: config.merchantId });
+  const info = (accepted && data.data) || {};
+  const trxStatus = String(info.trx_status || '').toLowerCase();
+  const paidAmount = Number(info.request_amount ?? info.payment_amount ?? info.trx_amount);
+
+  if (['success', 'successful', 'completed', 'paid'].includes(trxStatus) && String(info.invoice_number || invoiceNumber) === invoiceNumber && Math.round(paidAmount) >= donation.amount) {
+    Object.assign(donation, { status: 'paid', bankTranId: String(info.trx_id || ''), cardType: String(info.payment_method || ''), paidAt: new Date() });
+  } else if (['processing', 'pending', 'initiated'].includes(trxStatus)) {
+    return donation; // not settled yet — a later callback / IPN finishes it
+  } else {
+    // PayStation sometimes reports an abandoned checkout as "failed"; the browser's own status tells them apart
+    donation.status = PS_CANCELLED.includes(trxStatus) || PS_CANCELLED.includes(String(reportedStatus).toLowerCase()) ? 'cancelled' : 'failed';
+  }
+  await donation.save();
+  return donation;
+}
+
 export async function markDonation(tranId, status) {
   await Donation.updateOne({ tranId, status: 'pending' }, { status });
 }
 
 // Signed-in user's own online donations + total paid
 export async function listMyDonations(userId) {
-  const items = await Donation.find({ user: userId }).sort({ createdAt: -1 }).limit(100).select('tranId amount status cardType createdAt paidAt sandbox message').lean();
+  const items = await Donation.find({ user: userId }).sort({ createdAt: -1 }).limit(100).select('tranId amount status cardType gateway createdAt paidAt sandbox message').lean();
   const totalPaid = items.filter((d) => d.status === 'paid').reduce((t, d) => t + d.amount, 0);
   return { items: toPlain(items), totalPaid };
 }

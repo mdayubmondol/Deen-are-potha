@@ -108,10 +108,11 @@ function LiveWaqtCard() {
 export default function HomeHero() {
   return (
     <section className="relative isolate overflow-hidden bg-[#03261a] text-white">
-      <div className="bg-pattern absolute inset-0 -z-10 opacity-80" />
+      {/* Pattern kept faint and faded toward the centre so it doesn't compete with the text */}
+      <div className="bg-pattern absolute inset-0 -z-10 opacity-40 [mask-image:radial-gradient(ellipse_at_top_right,black_10%,transparent_70%)]" />
       <div className="absolute -left-40 -top-40 -z-10 h-[32rem] w-[32rem] animate-float rounded-full bg-brand-500/30 blur-3xl" />
       <div className="absolute -bottom-48 right-0 -z-10 h-[30rem] w-[30rem] animate-float rounded-full bg-leaf/20 blur-3xl [animation-delay:-3s]" />
-      <svg viewBox="0 0 200 200" className="absolute -right-24 top-10 -z-10 h-[28rem] w-[28rem] animate-spin-slow text-white/[0.04]" aria-hidden>
+      <svg viewBox="0 0 200 200" className="absolute -right-24 top-10 -z-10 hidden h-[28rem] w-[28rem] animate-spin-slow text-white/[0.025] lg:block" aria-hidden>
         <g fill="none" stroke="currentColor" strokeWidth="1">
           {Array.from({ length: 12 }, (_, i) => (
             <rect key={i} x="50" y="50" width="100" height="100" transform={`rotate(${i * 7.5} 100 100)`} />

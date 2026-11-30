@@ -8,6 +8,8 @@ export const siteConfig = {
   description:
     'দীন এর পথে — লাইভ নামাজের সময়সূচী, হিজরি তারিখ, বাংলা অনুবাদসহ আল-কুরআন ও তিলাওয়াত, সহীহ হাদীস, দোয়া, আল্লাহর ৯৯ নাম, যাকাত ক্যালকুলেটর, তাসবিহ এবং দ্বীন AI।',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+  // Printed on share banners
+  domain: 'www.deenerpothe.org',
   contact: {
     email: 'hello@example.com',
     phones: ['+880 1886-588884'],

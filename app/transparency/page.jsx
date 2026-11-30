@@ -1,19 +1,18 @@
 import Link from 'next/link';
 import Container from '@/components/ui/Container';
 import PageHero from '@/components/deen/PageHero';
-import PaymentMethods from '@/components/deen/PaymentMethods';
 import { getPublicDonationInfo } from '@/server/services/donation.service';
 import { toBn } from '@/lib/bn';
 
 export const metadata = {
   title: 'স্বচ্ছতার হিসাব ও সহযোগিতা',
-  description: 'দীন এর পথে — সংগৃহীত অনুদান, খাতভিত্তিক ব্যয় ও সহযোগিতা পাঠানোর মাধ্যম।',
+  description: 'দীন এর পথে — সংগৃহীত অনুদান, খাতভিত্তিক ব্যয় ও অনলাইনে সহযোগিতা।',
 };
 
 const taka = (n) => `${n < 0 ? '-' : ''}৳${toBn(Math.abs(n).toLocaleString('en-IN'))}`;
 
 export default async function TransparencyPage() {
-  const { methods, online, transparency } = await getPublicDonationInfo();
+  const { transparency } = await getPublicDonationInfo();
   const { collected, spent, deficit, expenses, onlineCount } = transparency;
   const max = Math.max(1, ...expenses.map((e) => e.amount));
 
@@ -59,15 +58,12 @@ export default async function TransparencyPage() {
           </section>
 
           <section id="donate" className="scroll-mt-24 rounded-3xl border border-line/10 bg-surface p-6 shadow-sm sm:p-8">
-            <h2 className="text-2xl font-bold text-ink">সহযোগিতা পাঠানোর মাধ্যম</h2>
-            <p className="mb-6 mt-3 text-muted">আমাদের বিজ্ঞাপনমুক্ত দ্বীনি কার্যক্রম সচল রাখতে এবং ঘাটতি পূরণে আপনার সামর্থ্য অনুযায়ী সদকায়ে জারিয়ায় অংশ নিন:</p>
-            {online.enabled && (
-              <Link href="/donate" className="mb-4 flex items-center justify-center rounded-2xl bg-amber-400 py-3.5 font-bold text-brand-900 transition hover:bg-amber-300">
-                অনলাইনে অনুদান দিন (কার্ড / মোবাইল ব্যাংকিং) →
-              </Link>
-            )}
-            <PaymentMethods methods={methods} />
-            <p className="mt-4 text-xs text-subtle">অনুদান পাঠানোর পর ট্রানজেকশন আইডিসহ যোগাযোগ পেজে জানালে হিসাবে যুক্ত করা হবে।</p>
+            <h2 className="text-2xl font-bold text-ink">সহযোগিতা করুন</h2>
+            <p className="mb-6 mt-3 text-muted">আমাদের বিজ্ঞাপনমুক্ত দ্বীনি কার্যক্রম সচল রাখতে এবং ঘাটতি পূরণে আপনার সামর্থ্য অনুযায়ী সদকায়ে জারিয়ায় অংশ নিন।</p>
+            <Link href="/donate" className="flex items-center justify-center rounded-2xl bg-amber-400 py-3.5 font-bold text-brand-900 transition hover:bg-amber-300">
+              অনলাইনে অনুদান দিন (বিকাশ / নগদ / কার্ড) →
+            </Link>
+            <p className="mt-4 text-xs text-subtle">অনলাইনে দেওয়া প্রতিটি অনুদান পেমেন্ট নিশ্চিত হলে স্বয়ংক্রিয়ভাবে হিসাবে যুক্ত হয়।</p>
           </section>
         </div>
       </Container>

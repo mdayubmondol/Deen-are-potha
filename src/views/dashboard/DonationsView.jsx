@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { FaArrowDown, FaArrowUp, FaCreditCard, FaHandHoldingHeart, FaPlus, FaReceipt, FaTrash, FaChartBar } from 'react-icons/fa';
+import { FaCreditCard, FaPlus, FaReceipt, FaTrash, FaChartBar } from 'react-icons/fa';
 import useApi from '@/hooks/useApi';
 import { apiSecure, apiError } from '@/lib/api-client';
 import { formatDate } from '@/lib/utils';
@@ -11,14 +11,8 @@ import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import Alert from '@/components/ui/Alert';
-import { Input, Select } from '@/components/forms/FormField';
+import { Input } from '@/components/forms/FormField';
 
-const NEW_METHOD = { kind: 'mobile', name: '', accountType: 'Personal', number: '', accountName: '', bankName: '', branch: '', routing: '', note: '', enabled: true };
-const KINDS = [
-  { value: 'mobile', label: 'Mobile banking (bKash, Nagad, Rocket, Upay…)' },
-  { value: 'bank', label: 'Bank account' },
-  { value: 'other', label: 'Other' },
-];
 const STATUS_COLORS = { paid: 'green', pending: 'amber', failed: 'red', cancelled: 'gray' };
 
 function Section({ icon: Icon, title, description, children }) {
@@ -36,76 +30,45 @@ function Section({ icon: Icon, title, description, children }) {
   );
 }
 
-function MethodEditor({ method, index, count, onChange, onMove, onRemove }) {
-  const set = (key) => (e) => onChange({ ...method, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
-  return (
-    <div className="rounded-xl border border-line/10 p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <input type="checkbox" checked={method.enabled} onChange={set('enabled')} className="h-4 w-4 accent-primary-600" />
-          {method.name || `Method ${index + 1}`} {method.enabled ? '' : '(hidden)'}
-        </label>
-        <div className="flex gap-1">
-          <button type="button" disabled={index === 0} onClick={() => onMove(-1)} aria-label="Move up" className="rounded p-1.5 text-muted hover:bg-line/5 disabled:opacity-30"><FaArrowUp /></button>
-          <button type="button" disabled={index === count - 1} onClick={() => onMove(1)} aria-label="Move down" className="rounded p-1.5 text-muted hover:bg-line/5 disabled:opacity-30"><FaArrowDown /></button>
-          <button type="button" onClick={onRemove} aria-label="Remove" className="rounded p-1.5 text-muted hover:bg-red-500/10 hover:text-red-600"><FaTrash /></button>
-        </div>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Select label="Type" name={`kind${index}`} value={method.kind} onChange={set('kind')} options={KINDS} />
-        <Input label="Name" name={`name${index}`} value={method.name} onChange={set('name')} placeholder="বিকাশ / Islami Bank" required />
-        <Input label="Account type" name={`type${index}`} value={method.accountType} onChange={set('accountType')} placeholder="Personal / Merchant / Savings" />
-        <Input label={method.kind === 'bank' ? 'Account number' : 'Number'} name={`number${index}`} value={method.number} onChange={set('number')} placeholder="01XXXXXXXXX" />
-        {method.kind === 'bank' && (
-          <>
-            <Input label="Account name" name={`acc${index}`} value={method.accountName} onChange={set('accountName')} />
-            <Input label="Bank name" name={`bank${index}`} value={method.bankName} onChange={set('bankName')} />
-            <Input label="Branch" name={`branch${index}`} value={method.branch} onChange={set('branch')} />
-            <Input label="Routing number" name={`routing${index}`} value={method.routing} onChange={set('routing')} />
-          </>
-        )}
-        <Input label="Note (optional)" name={`note${index}`} value={method.note} onChange={set('note')} placeholder="e.g. Send Money only" />
-      </div>
-    </div>
-  );
-}
-
 function SettingsForm({ initial, onSaved }) {
-  const [methods, setMethods] = useState(initial.methods);
   const [ssl, setSsl] = useState({ ...initial.sslcommerz, storePassword: '', presetsText: initial.sslcommerz.presets.join(', ') });
+  const [gateway, setGateway] = useState(initial.gateway || 'paystation');
+  const [ps, setPs] = useState({ sandbox: true, merchantId: '', payWithCharge: false, ...initial.paystation, password: '' });
   const [transparency, setTransparency] = useState(initial.transparency);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState({ type: '', message: '' });
 
-  const updateMethod = (i, value) => setMethods((list) => list.map((m, j) => (j === i ? value : m)));
-  const moveMethod = (i, dir) =>
-    setMethods((list) => {
-      const next = [...list];
-      [next[i], next[i + dir]] = [next[i + dir], next[i]];
-      return next;
-    });
   const setExpense = (i, key, value) => setTransparency((t) => ({ ...t, expenses: t.expenses.map((e, j) => (j === i ? { ...e, [key]: value } : e)) }));
 
+  // removePassword: 'sslcommerz' | 'paystation' | false
   async function save(removePassword = false) {
     setSaving(true);
     setStatus({ type: '', message: '' });
     try {
       const body = {
-        methods,
+        gateway,
         sslcommerz: {
           enabled: ssl.enabled,
           sandbox: ssl.sandbox,
           storeId: ssl.storeId,
           storePassword: ssl.storePassword,
-          removePassword,
+          removePassword: removePassword === 'sslcommerz',
           minAmount: ssl.minAmount,
           presets: ssl.presetsText.split(/[,\s]+/).map(Number).filter(Boolean),
+        },
+        paystation: {
+          sandbox: ps.sandbox,
+          merchantId: ps.merchantId,
+          password: ps.password,
+          payWithCharge: ps.payWithCharge,
+          removePassword: removePassword === 'paystation',
         },
         transparency,
       };
       const res = await apiSecure.put('/donation-settings', body);
       onSaved(res.data.data);
       setSsl((s) => ({ ...s, storePassword: '' }));
+      setPs((p) => ({ ...p, password: '' }));
       setStatus({ type: 'success', message: 'Saved. The website shows the new details right away.' });
     } catch (err) {
       setStatus({ type: 'error', message: apiError(err, 'Could not save.') });
@@ -118,61 +81,94 @@ function SettingsForm({ initial, onSaved }) {
 
   return (
     <div className="space-y-6">
-      <Section icon={FaHandHoldingHeart} title="Payment methods" description="Shown on /donate, /transparency, the home page and the “ডোনেট করুন” popup, in this order.">
-        {methods.map((m, i) => (
-          <MethodEditor
-            key={m.id || i}
-            method={m}
-            index={i}
-            count={methods.length}
-            onChange={(value) => updateMethod(i, value)}
-            onMove={(dir) => moveMethod(i, dir)}
-            onRemove={() => setMethods((list) => list.filter((_, j) => j !== i))}
-          />
-        ))}
-        <Button variant="secondary" onClick={() => setMethods((list) => [...list, { ...NEW_METHOD }])}>
-          <FaPlus aria-hidden /> Add payment method
-        </Button>
-      </Section>
-
-      <Section icon={FaCreditCard} title="Online payment — SSLCommerz" description="Card, bKash, Nagad, Rocket and internet banking through SSLCommerz. Get your Store ID and Store Password from your SSLCommerz merchant panel.">
-        <div className="flex flex-wrap gap-6">
+      <Section icon={FaCreditCard} title="Online payment" description="Card, bKash, Nagad, Rocket and internet banking through SSLCommerz or PayStation. Pick the gateway that takes donations and enter its merchant credentials.">
+        <div className="flex flex-wrap items-center gap-6">
           <label className="flex items-center gap-2 text-sm font-medium text-body">
             <input type="checkbox" checked={ssl.enabled} onChange={(e) => setSsl({ ...ssl, enabled: e.target.checked })} className="h-4 w-4 accent-primary-600" />
             Enable online donations
           </label>
           <label className="flex items-center gap-2 text-sm font-medium text-body">
-            <input type="checkbox" checked={ssl.sandbox} onChange={(e) => setSsl({ ...ssl, sandbox: e.target.checked })} className="h-4 w-4 accent-primary-600" />
-            Sandbox (test mode — no real money)
+            Gateway
+            <select value={gateway} onChange={(e) => setGateway(e.target.value)} className="rounded-lg border border-line/20 bg-surface px-3 py-1.5 text-sm text-ink focus:border-primary-500 focus:outline-none">
+              <option value="paystation">PayStation</option>
+              <option value="sslcommerz">SSLCommerz</option>
+            </select>
           </label>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Input label="Store ID" name="storeId" value={ssl.storeId} onChange={(e) => setSsl({ ...ssl, storeId: e.target.value })} autoComplete="off" />
-          <Input
-            label="Store Password"
-            name="storePassword"
-            type="password"
-            autoComplete="new-password"
-            value={ssl.storePassword}
-            onChange={(e) => setSsl({ ...ssl, storePassword: e.target.value })}
-            placeholder={ssl.hasPassword ? `Saved (${ssl.passwordPreview}) — type to replace` : 'Store password'}
-          />
           <Input label="Amount buttons (taka, comma separated)" name="presets" value={ssl.presetsText} onChange={(e) => setSsl({ ...ssl, presetsText: e.target.value })} />
           <Input label="Minimum amount (taka)" name="minAmount" type="number" min={10} value={ssl.minAmount} onChange={(e) => setSsl({ ...ssl, minAmount: e.target.value })} />
         </div>
-        <p className="text-xs text-subtle">
-          The password is encrypted in the database. SSLCommerz sends payment results to /api/donations/sslcommerz/… on this site — set NEXT_PUBLIC_SITE_URL to your live domain so it can reach it. A payment is only counted after SSLCommerz’s validation API confirms it.
-        </p>
-        {ssl.hasPassword && (
-          <Button variant="ghost" onClick={() => window.confirm('Remove the saved store password? Online donations will stop.') && save(true)}>
-            <FaTrash aria-hidden /> Remove saved password
-          </Button>
+
+        {gateway === 'sslcommerz' ? (
+          <div className="space-y-3 rounded-xl border border-line/10 p-4">
+            <p className="text-sm font-semibold text-ink">SSLCommerz</p>
+            <label className="flex items-center gap-2 text-sm font-medium text-body">
+              <input type="checkbox" checked={ssl.sandbox} onChange={(e) => setSsl({ ...ssl, sandbox: e.target.checked })} className="h-4 w-4 accent-primary-600" />
+              Sandbox (test mode — no real money)
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input label="Store ID" name="storeId" value={ssl.storeId} onChange={(e) => setSsl({ ...ssl, storeId: e.target.value })} autoComplete="off" />
+              <Input
+                label="Store Password"
+                name="storePassword"
+                type="password"
+                autoComplete="new-password"
+                value={ssl.storePassword}
+                onChange={(e) => setSsl({ ...ssl, storePassword: e.target.value })}
+                placeholder={ssl.hasPassword ? `Saved (${ssl.passwordPreview}) — type to replace` : 'Store password'}
+              />
+            </div>
+            <p className="text-xs text-subtle">
+              Get the Store ID and Store Password from your SSLCommerz merchant panel. SSLCommerz sends payment results to /api/donations/sslcommerz/… on this site. A payment is only counted after SSLCommerz’s validation API confirms it.
+            </p>
+            {ssl.hasPassword && (
+              <Button variant="ghost" onClick={() => window.confirm('Remove the saved SSLCommerz password?') && save('sslcommerz')}>
+                <FaTrash aria-hidden /> Remove saved password
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3 rounded-xl border border-line/10 p-4">
+            <p className="text-sm font-semibold text-ink">PayStation</p>
+            <div className="flex flex-wrap gap-6">
+              <label className="flex items-center gap-2 text-sm font-medium text-body">
+                <input type="checkbox" checked={ps.sandbox} onChange={(e) => setPs({ ...ps, sandbox: e.target.checked })} className="h-4 w-4 accent-primary-600" />
+                Sandbox (test mode — no real money)
+              </label>
+              <label className="flex items-center gap-2 text-sm font-medium text-body">
+                <input type="checkbox" checked={ps.payWithCharge} onChange={(e) => setPs({ ...ps, payWithCharge: e.target.checked })} className="h-4 w-4 accent-primary-600" />
+                Donor pays the gateway charge
+              </label>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input label="Merchant ID" name="psMerchantId" value={ps.merchantId} onChange={(e) => setPs({ ...ps, merchantId: e.target.value })} autoComplete="off" />
+              <Input
+                label="Password"
+                name="psPassword"
+                type="password"
+                autoComplete="new-password"
+                value={ps.password}
+                onChange={(e) => setPs({ ...ps, password: e.target.value })}
+                placeholder={ps.hasPassword ? `Saved (${ps.passwordPreview}) — type to replace` : 'PayStation password'}
+              />
+            </div>
+            <p className="text-xs text-subtle">
+              Merchant ID and password come from PayStation (sandbox and live credentials are different). Donors return to /api/donations/paystation/callback on this site. A payment is only counted after PayStation’s transaction-status API confirms it.
+            </p>
+            {ps.hasPassword && (
+              <Button variant="ghost" onClick={() => window.confirm('Remove the saved PayStation password?') && save('paystation')}>
+                <FaTrash aria-hidden /> Remove saved password
+              </Button>
+            )}
+          </div>
         )}
+        <p className="text-xs text-subtle">Passwords are encrypted in the database. Set NEXT_PUBLIC_SITE_URL to your live domain so the gateway can send donors back to this site.</p>
       </Section>
 
       <Section icon={FaChartBar} title="Transparency figures" description="Shown on /transparency and the home page. Online donations are added to “collected” automatically.">
         <Input
-          label="Collected offline (bKash, Nagad, bank… in taka)"
+          label="Collected outside the website (earlier or offline, in taka)"
           name="offlineCollected"
           type="number"
           min={0}
@@ -249,9 +245,9 @@ export default function DonationsView() {
   const { data, setData, loading, error } = useApi('/donation-settings?admin=1', { select: (res) => res.data });
   return (
     <>
-      <PageTitle title="Donations" description="Payment methods, SSLCommerz online payment, transparency figures and online donations." />
+      <PageTitle title="Donations" description="Online payment (PayStation / SSLCommerz), transparency figures and online donations." />
       <div className="space-y-6">
-        {loading ? <Card>Loading…</Card> : error ? <Alert type="error">{error}</Alert> : <SettingsForm key={data?.methods?.length} initial={data} onSaved={setData} />}
+        {loading ? <Card>Loading…</Card> : error ? <Alert type="error">{error}</Alert> : <SettingsForm initial={data} onSaved={setData} />}
         <OnlineDonations />
       </div>
     </>

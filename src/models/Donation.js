@@ -2,7 +2,8 @@ import mongoose from 'mongoose';
 
 export const DONATION_STATUSES = ['pending', 'paid', 'failed', 'cancelled'];
 
-// Online donations through SSLCommerz (Dashboard → Donations). `tranId` is our own transaction id.
+// Online donations through SSLCommerz or PayStation (Dashboard → Donations). `tranId` is our own transaction id
+// (sent to PayStation as invoice_number). For PayStation, bankTranId = PayStation trx_id, cardType = payment_method.
 const DonationSchema = new mongoose.Schema(
   {
     tranId: { type: String, required: true, unique: true },

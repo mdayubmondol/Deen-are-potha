@@ -189,7 +189,7 @@ export function DonationsPanel({ compact = false }) {
                 <div>
                   <p className="font-bold text-ink">{taka(d.amount)}</p>
                   <p className="text-xs text-subtle">
-                    {formatPostDate(d.paidAt || d.createdAt)} • {d.cardType || 'SSLCommerz'} • <span className="font-mono">{d.tranId}</span>
+                    {formatPostDate(d.paidAt || d.createdAt)} • {d.cardType || (d.gateway === 'paystation' ? 'PayStation' : 'SSLCommerz')} • <span className="font-mono">{d.tranId}</span>
                   </p>
                 </div>
                 <span className={cn('rounded-full px-3 py-1 text-xs font-semibold', STATUS[d.status]?.[1])}>

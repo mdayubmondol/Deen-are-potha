@@ -1,9 +1,10 @@
 'use client';
-import { useState } from 'react';
-import { FaCheck, FaRedo, FaTimes, FaTrophy } from 'react-icons/fa';
+import { useEffect, useRef, useState } from 'react';
+import { FaCheck, FaDownload, FaRedo, FaTimes, FaTrophy } from 'react-icons/fa';
 import { QUIZ, QUIZ_LENGTH } from '@/data/quiz';
-import { shareBanner } from '@/lib/banner';
-import { toBn } from '@/lib/bn';
+import { drawCertificate, shareBlob } from '@/lib/banner';
+import { formatGregorianBn, toBn } from '@/lib/bn';
+import Modal from './Modal';
 import { cn } from '@/lib/utils';
 
 function pickRound() {
@@ -22,6 +23,34 @@ function level(score) {
   return 'চেষ্টা চালিয়ে যান, ইনশাআল্লাহ উন্নতি হবে';
 }
 
+// Preview of the 4:5 certificate with a download / share button
+function CertificateModal({ details, onClose }) {
+  const canvasRef = useRef(null);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    drawCertificate(canvasRef.current, details).then(() => setReady(true));
+  }, [details]);
+
+  async function download() {
+    setBusy(true);
+    const blob = await new Promise((resolve) => canvasRef.current.toBlob(resolve, 'image/png'));
+    await shareBlob(blob, 'deen-er-pothe-certificate.png', 'ইসলামিক নলেজ অলিম্পিয়াড সনদ');
+    setBusy(false);
+  }
+
+  return (
+    <Modal title="সম্মাননা সনদ" onClose={onClose} className="max-w-lg">
+      <h2 className="pr-10 text-xl font-bold text-ink">আপনার সম্মাননা সনদ</h2>
+      <canvas ref={canvasRef} width={1080} height={1350} className="mx-auto mt-4 block aspect-[4/5] w-full max-w-sm rounded-xl shadow-xl" />
+      <button type="button" onClick={download} disabled={!ready || busy} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-700 py-3.5 text-lg font-bold text-white transition hover:bg-brand-800 disabled:opacity-60">
+        <FaDownload aria-hidden /> {busy ? 'অপেক্ষা করুন…' : 'সনদ ডাউনলোড / শেয়ার করুন'}
+      </button>
+    </Modal>
+  );
+}
+
 // 10 random questions → score → shareable 4:5 certificate
 export default function QuizGame() {
   const [round, setRound] = useState(null); // null = not started
@@ -29,6 +58,7 @@ export default function QuizGame() {
   const [picked, setPicked] = useState(null);
   const [score, setScore] = useState(0);
   const [name, setName] = useState('');
+  const [certificate, setCertificate] = useState(null); // details shown in the modal
 
   const start = () => {
     setRound(pickRound());
@@ -51,15 +81,15 @@ export default function QuizGame() {
 
   const done = index >= round.length;
   if (done) {
-    const certificate = () =>
-      shareBanner(
-        {
-          label: 'ইসলামিক নলেজ অলিম্পিয়াড',
-          bangla: `${name.trim() || 'অংশগ্রহণকারী'}\n\nস্কোর: ${toBn(score)}/${toBn(round.length)}\n${level(score)}`,
-          reference: 'দীন এর পথে কুইজ চ্যালেঞ্জ',
-        },
-        'deen-er-pothe-quiz.png'
-      );
+    const openCertificate = () =>
+      setCertificate({
+        name: name.trim() || 'সম্মানিত অংশগ্রহণকারী',
+        score: toBn(score),
+        total: toBn(round.length),
+        level: level(score),
+        date: formatGregorianBn(new Date()),
+        serial: `DEP-QZ-${Date.now().toString(36).toUpperCase().slice(-6)}`,
+      });
     return (
       <div className="mx-auto max-w-xl rounded-3xl bg-gradient-to-br from-[#04301f] via-brand-800 to-brand-600 p-8 text-center text-white shadow-xl">
         <FaTrophy className="mx-auto text-5xl text-amber-300" aria-hidden />
@@ -67,11 +97,12 @@ export default function QuizGame() {
         <p className="text-6xl font-bold">{toBn(score)}/{toBn(round.length)}</p>
         <p className="mt-2 text-xl font-semibold text-amber-300">{level(score)}</p>
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
-          <button type="button" onClick={certificate} className="rounded-xl bg-amber-400 py-3 font-bold text-brand-900 hover:bg-amber-300">৪:৫ সার্টিফিকেট ডাউনলোড</button>
+          <button type="button" onClick={openCertificate} className="rounded-xl bg-amber-400 py-3 font-bold text-brand-900 hover:bg-amber-300">সনদ দেখুন ও ডাউনলোড করুন</button>
           <button type="button" onClick={start} className="flex items-center justify-center gap-2 rounded-xl bg-white/10 py-3 font-semibold hover:bg-white/20">
             <FaRedo aria-hidden /> নতুন রাউন্ড
           </button>
         </div>
+        {certificate && <CertificateModal details={certificate} onClose={() => setCertificate(null)} />}
       </div>
     );
   }

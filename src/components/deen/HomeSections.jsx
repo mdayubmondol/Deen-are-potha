@@ -13,7 +13,6 @@ import { NISAB_GOLD_BHORI, NISAB_SILVER_BHORI } from '@/data/zakat';
 import { toBn } from '@/lib/bn';
 import { cn } from '@/lib/utils';
 import BannerButton from './BannerButton';
-import PaymentMethods from './PaymentMethods';
 import DailyGoalCard from './DailyGoalCard';
 import Reveal, { CountUp } from './Reveal';
 import SectionHeading from './SectionHeading';
@@ -88,7 +87,7 @@ function InspirationCard({ tag, tagClass, reference, children, footer, delay }) 
 export function InspirationSection({ hadith, dua, name }) {
   return (
     <section className="relative bg-canvas-2 py-16 md:py-24">
-      <div className="bg-pattern-light absolute inset-0" />
+      <div className="bg-pattern-light absolute inset-0 opacity-50" />
       <div className="container relative max-w-6xl">
         <SectionHeading eyebrow="আজকের অনুপ্রেরণা" title="প্রতিদিন একটি হাদীস, একটি দোয়া, একটি নাম" description="প্রতিদিন নতুন — পড়ুন, আমল করুন এবং ৪:৫ ব্যানার বানিয়ে প্রিয়জনদের সাথে শেয়ার করুন।" />
         <div className="grid gap-6 lg:grid-cols-3">
@@ -103,9 +102,9 @@ export function InspirationSection({ hadith, dua, name }) {
               </>
             }
           >
-            <p className="arabic text-right text-2xl text-ink">{hadith.arabic}</p>
-            <p className="leading-relaxed text-body">“{hadith.bangla}”</p>
-            <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">
+            <p className="arabic line-clamp-3 text-right text-2xl text-ink">{hadith.arabic}</p>
+            <p className="line-clamp-5 leading-relaxed text-body">“{hadith.bangla}”</p>
+            <p className="line-clamp-4 rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">
               <b>তাৎপর্য:</b> {hadith.lesson}
             </p>
           </InspirationCard>
@@ -123,11 +122,12 @@ export function InspirationSection({ hadith, dua, name }) {
             }
           >
             <h3 className="font-bold text-ink">{dua.title}</h3>
-            <p className="arabic text-right text-2xl text-ink">{dua.arabic}</p>
-            <p className="rounded-2xl bg-brand-50 px-4 py-3 text-sm leading-relaxed text-body dark:bg-brand-900/30">
+            <p className="arabic line-clamp-3 text-right text-2xl text-ink">{dua.arabic}</p>
+            <p className="line-clamp-3 rounded-2xl bg-brand-50 px-4 py-3 text-sm leading-relaxed text-body dark:bg-brand-900/30">
               <b className="text-brand-800 dark:text-brand-300">উচ্চারণ:</b> {dua.pronunciation}
             </p>
-            <p className="text-sm leading-relaxed text-muted"><b className="text-ink">অর্থ:</b> {dua.meaning}</p>
+            <p className="line-clamp-3 text-sm leading-relaxed text-muted"><b className="text-ink">অর্থ:</b> {dua.meaning}</p>
+            <Link href={`/dua#${dua.id}`} className="inline-block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">পুরো দোয়া পড়ুন →</Link>
           </InspirationCard>
 
           <Reveal delay={240} className="h-full">
@@ -386,13 +386,11 @@ export function DonationSection({ info }) {
               </dl>
             </div>
             <div className="self-center rounded-3xl bg-white p-6 text-ink shadow-xl">
-              <p className="font-bold text-brand-900">সরাসরি সহযোগিতা পাঠান</p>
-              <div className="mt-4">
-                <PaymentMethods methods={info.methods.slice(0, 2)} compact />
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <p className="font-bold text-brand-900">অনলাইনে সহযোগিতা পাঠান</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted">বিকাশ, নগদ, রকেট, কার্ড বা ইন্টারনেট ব্যাংকিংয়ে — নিরাপদ পেমেন্ট গেটওয়েতে সরাসরি।</p>
+              <div className="mt-4 grid grid-cols-2 gap-2">
                 <Link href="/donate" className="flex items-center justify-center gap-1.5 rounded-xl bg-amber-400 py-3 text-sm font-bold text-brand-900 transition hover:bg-amber-300">
-                  <HiSparkles aria-hidden /> {info.online.enabled ? 'অনলাইনে অনুদান' : 'সব মাধ্যম'}
+                  <HiSparkles aria-hidden /> অনুদান দিন
                 </Link>
                 <Link href="/transparency" className="flex items-center justify-center gap-1.5 rounded-xl bg-canvas-2 py-3 text-sm font-semibold text-brand-900 transition hover:bg-brand-50">
                   <FaChartBar aria-hidden /> স্বচ্ছতার হিসাব

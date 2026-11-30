@@ -1,9 +1,13 @@
 'use client';
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { HiX } from 'react-icons/hi';
 import { cn } from '@/lib/utils';
 
 // Centered dialog with a dimmed backdrop. Closes on Escape / backdrop click.
+// Rendered into <body> through a portal: when it is opened from inside the header, the header's
+// backdrop-blur would otherwise trap the "fixed" overlay inside the header and cut the dialog off.
+// Modals only open after a click, so `document` always exists here.
 export default function Modal({ title, onClose, children, className }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -16,7 +20,7 @@ export default function Modal({ title, onClose, children, className }) {
     };
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div
         role="dialog"
@@ -24,7 +28,9 @@ export default function Modal({ title, onClose, children, className }) {
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          'relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-gradient-to-br from-brand-50 to-white p-6 shadow-2xl dark:from-surface-2 dark:to-surface',
+          'relative max-h-[90dvh] w-full overflow-y-auto rounded-3xl bg-gradient-to-br from-brand-50 to-white p-6 shadow-2xl dark:from-surface-2 dark:to-surface',
+          // Default width unless the caller passes its own max-w-*
+          !/\bmax-w-/.test(className || '') && 'max-w-md',
           className
         )}
       >
@@ -38,6 +44,7 @@ export default function Modal({ title, onClose, children, className }) {
         </button>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

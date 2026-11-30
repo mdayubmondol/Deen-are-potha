@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { FaBookmark, FaRegBookmark, FaPause, FaPlay, FaStop, FaCopy, FaMinus, FaPlus } from 'react-icons/fa';
+import { FaBookmark, FaRegBookmark, FaPause, FaPlay, FaStop, FaCopy, FaMinus, FaPlus, FaBookOpen, FaSpinner } from 'react-icons/fa';
 import { RECITERS, ayahAudioUrl, ayahFallbackUrl, surahAudioUrl, surahNameBn } from '@/data/quran';
 import { useBookmarks, useLastRead } from '@/hooks/useQuranStore';
 import useStoredState from '@/hooks/useStoredState';
 import { toBn } from '@/lib/bn';
 import { cn } from '@/lib/utils';
 import AyahNumber from './AyahNumber';
+import TafsirPanel from './TafsirPanel';
 
 const BISMILLAH_PREFIX = /^بِسْمِ\s+\S+\s+\S+\s+\S+\s*/;
 
@@ -20,7 +21,8 @@ function cleanArabic(ayah) {
  * Arabic + Bangla reader with recitation.
  *   ayahs = [{ number (global), numberInSurah, surah, arabic, bangla }]
  *   fullSurah = surah number when the whole page is one surah (enables the whole-surah mp3)
- * Audio: Islamic Network CDN first; if a file fails, the same ayah loads from EveryAyah.
+ * Audio: Islamic Network CDN first; if a file fails or does not start within a few seconds (slow
+ * network), the same ayah loads from EveryAyah. A loading spinner shows while the file buffers.
  */
 export default function QuranReader({ ayahs, fullSurah }) {
   const audioRef = useRef(null);
@@ -29,15 +31,42 @@ export default function QuranReader({ ayahs, fullSurah }) {
   const [reciterId, setReciterId] = useStoredState('deen:reciter', RECITERS[0].id);
   const [arabicSize, setArabicSize] = useStoredState('deen:arabic-size', 30);
   const [showBangla, setShowBangla] = useStoredState('deen:show-bangla', true);
+  const [showUccharon, setShowUccharon] = useStoredState('deen:show-uccharon', true);
+  const [tafsirOpen, setTafsirOpen] = useState(() => new Set());
+  const [loading, setLoading] = useState(false);
+  const [audioError, setAudioError] = useState('');
+  const stallTimer = useRef(null);
   const [, setLastRead] = useLastRead();
   const { has, toggle } = useBookmarks();
   const reciter = RECITERS.find((r) => r.id === reciterId) || RECITERS[0];
 
+  // Start a file; if it hasn't started playing in 8 s, treat it like an error (→ fallback source)
+  function start(src) {
+    const audio = audioRef.current;
+    clearTimeout(stallTimer.current);
+    setLoading(true);
+    setAudioError('');
+    audio.muted = false;
+    audio.volume = 1;
+    playback.current.started = false;
+    audio.src = src;
+    audio.load();
+    audio.play().catch((err) => {
+      // Blocked by the browser (no user gesture / silent mode) — not a broken file
+      if (err?.name === 'NotAllowedError') {
+        setLoading(false);
+        setAudioError('ব্রাউজার অডিও চালাতে দেয়নি। আবার ▶ চাপুন এবং ফোনের সাইলেন্ট মোড/ভলিউম দেখুন।');
+        setPlaying((p) => ({ ...p, paused: true }));
+      }
+    });
+    stallTimer.current = setTimeout(() => {
+      if (playback.current.mode && !playback.current.started) onError();
+    }, 8000);
+  }
+
   function load(src, mode, index) {
     playback.current = { mode, index, fallback: false };
-    const audio = audioRef.current;
-    audio.src = src;
-    audio.play().catch(() => {});
+    start(src);
     setPlaying({ mode, index, paused: false });
     const ayah = ayahs[index];
     if (ayah) {
@@ -60,11 +89,11 @@ export default function QuranReader({ ayahs, fullSurah }) {
     if (mode === 'ayah' && !fallback) {
       playback.current.fallback = true;
       const ayah = ayahs[index];
-      audioRef.current.src = ayahFallbackUrl(reciter, ayah.surah, ayah.numberInSurah);
-      audioRef.current.play().catch(() => {});
+      start(ayahFallbackUrl(reciter, ayah.surah, ayah.numberInSurah));
       return;
     }
     stop();
+    setAudioError('তিলাওয়াত লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন অথবা অন্য ক্বারী বেছে নিন।');
   }
 
   function onEnded() {
@@ -74,6 +103,8 @@ export default function QuranReader({ ayahs, fullSurah }) {
   }
 
   function stop() {
+    clearTimeout(stallTimer.current);
+    setLoading(false);
     audioRef.current?.pause();
     playback.current = { mode: null, index: -1, fallback: false };
     setPlaying({ mode: null, index: -1, paused: false });
@@ -81,7 +112,7 @@ export default function QuranReader({ ayahs, fullSurah }) {
 
   function togglePause() {
     const audio = audioRef.current;
-    if (audio.paused) audio.play().catch(() => {});
+    if (audio.paused) audio.play().catch(() => setAudioError('অডিও চালানো যায়নি। আবার চেষ্টা করুন।'));
     else audio.pause();
     setPlaying((p) => ({ ...p, paused: audio.paused }));
   }
@@ -113,7 +144,16 @@ export default function QuranReader({ ayahs, fullSurah }) {
     if (match && fullSurah) document.getElementById(`ayah-${fullSurah}-${match[1]}`)?.scrollIntoView({ block: 'center' });
   }, [fullSurah]);
 
+  useEffect(() => () => clearTimeout(stallTimer.current), []);
+
   const isActive = (i) => playing.mode === 'ayah' && playing.index === i;
+  const toggleTafsir = (key) =>
+    setTafsirOpen((open) => {
+      const next = new Set(open);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
 
   return (
     <div>
@@ -127,8 +167,10 @@ export default function QuranReader({ ayahs, fullSurah }) {
             <button type="button" onClick={stop} className="flex items-center gap-2 rounded-full border border-line/15 px-4 py-2 font-semibold text-body hover:bg-line/5">
               <FaStop /> বন্ধ
             </button>
-            {playing.mode === 'ayah' && ayahs[playing.index] && (
-              <span className="text-sm text-muted">আয়াত {toBn(ayahs[playing.index].numberInSurah)} চলছে</span>
+            {loading ? (
+              <span className="flex items-center gap-1.5 text-sm text-muted"><FaSpinner className="animate-spin" aria-hidden /> অডিও লোড হচ্ছে…</span>
+            ) : (
+              playing.mode === 'ayah' && ayahs[playing.index] && <span className="text-sm text-muted">আয়াত {toBn(ayahs[playing.index].numberInSurah)} চলছে</span>
             )}
           </>
         ) : (
@@ -154,10 +196,26 @@ export default function QuranReader({ ayahs, fullSurah }) {
           <span className="arabic text-lg text-ink" aria-hidden>ع</span>
           <button type="button" aria-label="আরবি বড়" onClick={() => setArabicSize(Math.min(48, arabicSize + 2))} className="rounded-full p-2 text-muted hover:bg-line/5"><FaPlus size={12} /></button>
           <label className="ml-2 flex items-center gap-1.5 text-sm text-body">
+            <input type="checkbox" checked={showUccharon} onChange={(e) => setShowUccharon(e.target.checked)} className="h-4 w-4 accent-brand-600" /> উচ্চারণ
+          </label>
+          <label className="ml-2 flex items-center gap-1.5 text-sm text-body">
             <input type="checkbox" checked={showBangla} onChange={(e) => setShowBangla(e.target.checked)} className="h-4 w-4 accent-brand-600" /> অনুবাদ
           </label>
         </div>
-        <audio ref={audioRef} onEnded={onEnded} onError={onError} preload="none" className="hidden" />
+        <audio
+          ref={audioRef}
+          onEnded={onEnded}
+          onError={() => playback.current.mode && onError()}
+          onPlaying={() => {
+            playback.current.started = true;
+            clearTimeout(stallTimer.current);
+            setLoading(false);
+          }}
+          onWaiting={() => setLoading(true)}
+          preload="none"
+          className="hidden"
+        />
+        {audioError && <p role="alert" className="w-full text-sm text-red-600 dark:text-red-300">{audioError}</p>}
       </div>
 
       <ol className="space-y-3">
@@ -196,7 +254,22 @@ export default function QuranReader({ ayahs, fullSurah }) {
                   </div>
                 </div>
                 <p className="arabic mt-3 text-right text-ink" style={{ fontSize: arabicSize }}>{cleanArabic(ayah)}</p>
+                {showUccharon && ayah.uccharon && (
+                  <p className="mt-3 rounded-xl bg-brand-50/70 px-3 py-2 leading-relaxed text-brand-900 dark:bg-brand-900/30 dark:text-brand-100">
+                    <span className="mr-1.5 text-xs font-bold text-brand-700 dark:text-brand-300">উচ্চারণ:</span>
+                    {ayah.uccharon}
+                  </p>
+                )}
                 {showBangla && <p className="mt-3 text-lg leading-relaxed text-body">{ayah.bangla}</p>}
+                <button
+                  type="button"
+                  onClick={() => toggleTafsir(ayah.number)}
+                  aria-expanded={tafsirOpen.has(ayah.number)}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-brand-500/30 px-3 py-1 text-sm font-semibold text-brand-700 transition hover:bg-brand-500/10 dark:text-brand-300"
+                >
+                  <FaBookOpen aria-hidden /> {tafsirOpen.has(ayah.number) ? 'তাফসীর বন্ধ করুন' : 'তাফসীর ও তাৎপর্য'}
+                </button>
+                {tafsirOpen.has(ayah.number) && <TafsirPanel surah={ayah.surah} ayah={ayah.numberInSurah} />}
               </div>
             </li>
           );

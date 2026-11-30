@@ -15,6 +15,8 @@ const DonationSchema = new mongoose.Schema(
     email: { type: String, trim: true, lowercase: true, default: '' },
     phone: { type: String, trim: true, default: '' },
     message: { type: String, trim: true, default: '', maxlength: 500 },
+    // Fund (তহবিল) id from src/data/donation-funds.js
+    fund: { type: String, default: 'general', index: true },
     status: { type: String, enum: DONATION_STATUSES, default: 'pending', index: true },
     gateway: { type: String, default: 'sslcommerz' },
     sandbox: { type: Boolean, default: true },

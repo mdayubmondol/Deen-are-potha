@@ -9,6 +9,7 @@ import { HttpError } from '@/server/http';
 import { str, toPlain } from '@/server/validate';
 import { siteConfig } from '@/config/site';
 import { TRANSPARENCY } from '@/data/transparency';
+import { DEFAULT_FUND, findFund } from '@/data/donation-funds';
 
 const KEY = 'donation';
 export const METHOD_KINDS = ['mobile', 'bank', 'other'];
@@ -169,12 +170,16 @@ export async function startOnlineDonation(body, origin, user) {
   if (!s.sslcommerz.enabled || !gatewayReady(s)) throw new HttpError(503, 'অনলাইন পেমেন্ট এখন চালু নেই।');
   const amount = num(body.amount, 1e7);
   if (amount < s.sslcommerz.minAmount) throw new HttpError(400, `ন্যূনতম অনুদান ${s.sslcommerz.minAmount} টাকা।`);
+  // Quick forms send one "contact" field (mobile number or email) instead of phone + email
+  const contact = str(body.contact, 160);
+  const contactIsEmail = contact.includes('@');
   const donor = {
     amount,
     name: str(body.name, 100) || user?.name || 'Anonymous',
-    phone: str(body.phone, 20) || user?.mobile || '01700000000',
-    email: str(body.email, 160).toLowerCase() || user?.email || 'donor@example.com',
+    phone: str(body.phone, 20) || (!contactIsEmail && contact.slice(0, 20)) || user?.mobile || '01700000000',
+    email: (str(body.email, 160) || (contactIsEmail && contact) || '').toLowerCase() || user?.email || 'donor@example.com',
     message: str(body.message, 500),
+    fund: findFund(body.fund)?.id || DEFAULT_FUND,
   };
   const tranId = `DEP-${Date.now()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
   const base = siteConfig.url.startsWith('http://localhost') ? origin : siteConfig.url;

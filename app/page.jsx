@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { FaArrowRight } from 'react-icons/fa';
 import HomeHero from '@/components/deen/HomeHero';
 import AppSocialSection from '@/components/deen/AppSocialSection';
+import QuickDonateBar from '@/components/deen/QuickDonateBar';
+import RegularDonationPopup from '@/components/deen/RegularDonationPopup';
 import Reveal from '@/components/deen/Reveal';
 import SectionHeading from '@/components/deen/SectionHeading';
 import { BlogCard } from '@/components/deen/ContentCards';
@@ -20,7 +22,10 @@ export default async function HomePage() {
   return (
     <div className="overflow-x-clip bg-canvas">
       <HomeHero />
+      {/* Quick donation bar, pulled up over the bottom edge of the hero */}
+      <QuickDonateBar className="-mt-6 sm:-mt-10" />
       <FeaturesSection />
+      <RegularDonationPopup />
       <InspirationSection hadith={pickForToday(DAILY_HADITHS)} dua={pickForToday(DUAS)} name={pickForToday(ALLAH_NAMES)} />
       <DeenAiSection />
       <SoulSection quizTotal={QUIZ.length} />

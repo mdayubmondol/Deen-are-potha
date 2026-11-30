@@ -4,6 +4,7 @@ import { FaCreditCard, FaPlus, FaReceipt, FaTrash, FaChartBar } from 'react-icon
 import useApi from '@/hooks/useApi';
 import { apiSecure, apiError } from '@/lib/api-client';
 import { formatDate } from '@/lib/utils';
+import { findFund } from '@/data/donation-funds';
 import PageTitle from '@/components/dashboard/PageTitle';
 import DataTable from '@/components/dashboard/DataTable';
 import Pagination from '@/components/dashboard/Pagination';
@@ -210,6 +211,7 @@ function OnlineDonations() {
   const columns = [
     { key: 'name', header: 'Donor', render: (row) => <div><p className="text-ink">{row.name}</p><p className="text-xs text-subtle">{row.phone} {row.email && `· ${row.email}`}</p></div> },
     { key: 'amount', header: 'Amount', render: (row) => <b className="text-ink">৳{row.amount.toLocaleString('en-IN')}</b> },
+    { key: 'fund', header: 'Fund', render: (row) => findFund(row.fund)?.label || '—', hideOnMobile: true },
     { key: 'status', header: 'Status', render: (row) => <Badge color={STATUS_COLORS[row.status]}>{row.status}{row.sandbox ? ' (test)' : ''}</Badge> },
     { key: 'cardType', header: 'Paid with', render: (row) => row.cardType || '—', hideOnMobile: true },
     { key: 'tranId', header: 'Transaction', render: (row) => <span className="font-mono text-xs">{row.tranId}</span>, hideOnMobile: true },

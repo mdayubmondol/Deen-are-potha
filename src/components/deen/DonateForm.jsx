@@ -68,10 +68,12 @@ export default function DonateForm({ presets = [100, 500, 1000, 5000], minAmount
         <p className="mt-1 text-xs text-subtle">ন্যূনতম ৳{toBn(minAmount)}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input value={form.name} onChange={set('name')} placeholder={user?.name || 'আপনার নাম (ঐচ্ছিক)'} className={inputClass} maxLength={100} />
-        <input value={form.phone} onChange={set('phone')} placeholder={user?.mobile || 'মোবাইল নম্বর'} inputMode="tel" className={inputClass} maxLength={20} required={!user?.mobile} />
+        <input value={form.name} onChange={set('name')} aria-label="আপনার নাম" placeholder="নাম (যেমন: আব্দুল্লাহ রহমান)" className={inputClass} maxLength={100} />
+        <input value={form.phone} onChange={set('phone')} aria-label="মোবাইল নম্বর" placeholder="মোবাইল (যেমন: 01XXXXXXXXX)" inputMode="tel" className={inputClass} maxLength={20} required={!user?.mobile} />
       </div>
-      <input type="email" value={form.email} onChange={set('email')} placeholder={user?.email || 'ইমেইল (রসিদের জন্য, ঐচ্ছিক)'} className={inputClass} maxLength={160} />
+      <input type="email" value={form.email} onChange={set('email')} aria-label="ইমেইল" placeholder="ইমেইল (যেমন: name@example.com)" className={inputClass} maxLength={160} />
+      {/* Empty fields fall back to the signed-in account's details on the server */}
+      {user && <p className="-mt-1 text-xs text-subtle">খালি রাখলে আপনার অ্যাকাউন্টের নাম, মোবাইল ও ইমেইল ব্যবহার হবে।</p>}
       <textarea value={form.message} onChange={set('message')} placeholder="বার্তা বা দোয়ার অনুরোধ (ঐচ্ছিক)" rows={2} className={inputClass} maxLength={500} />
       {error && <p className="rounded-xl bg-red-500/10 px-4 py-2.5 text-sm text-red-700 dark:text-red-300">{error}</p>}
       <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 py-3.5 text-lg font-bold text-brand-900 transition hover:bg-amber-300 disabled:opacity-60">

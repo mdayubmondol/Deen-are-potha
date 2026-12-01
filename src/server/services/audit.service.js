@@ -75,6 +75,8 @@ const ENTITIES = [
   [/^\/api\/users/, 'User'],
   [/^\/api\/ai-questions/, 'Deen AI question'],
   [/^\/api\/donation-settings/, 'Donation settings'],
+  [/^\/api\/fajr\/(?!sync|restore)/, 'Fajr participant'],
+  [/^\/api\/emails/, 'Email'],
   [/^\/api\/auth\/profile/, 'Profile'],
 ];
 const VERBS = { create: 'Created', update: 'Updated', delete: 'Deleted' };

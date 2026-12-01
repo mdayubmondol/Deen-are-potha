@@ -5,7 +5,7 @@ import { listPublishedBlogs } from '@/server/services/blog.service';
 export const revalidate = 3600; // picks up new blog posts hourly
 
 export default async function sitemap() {
-  const hrefs = [...new Set([...mainNav, ...features, ...legalNav, { href: '/zakat/guide' }, { href: '/zakat/calculator' }].map((r) => r.href))];
+  const hrefs = [...new Set([...mainNav, ...features, ...legalNav, { href: '/zakat/guide' }, { href: '/zakat/calculator' }, { href: '/fajr' }].map((r) => r.href))];
   const pages = hrefs.map((href) => ({
     url: `${siteConfig.url}${href === '/' ? '' : href}`,
     lastModified: new Date(),

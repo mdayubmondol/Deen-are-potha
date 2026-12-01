@@ -21,6 +21,8 @@ const config = {
         'spin-slow': { to: { transform: 'rotate(360deg)' } },
         shimmer: { from: { backgroundPosition: '200% 0' }, to: { backgroundPosition: '-200% 0' } },
         typing: { '0%,80%,100%': { opacity: '0.25' }, '40%': { opacity: '1' } },
+        'page-in': { from: { opacity: '0', transform: 'translateY(10px)' }, to: { opacity: '1', transform: 'none' } },
+        'scale-in': { from: { opacity: '0', transform: 'scale(0.96)' }, to: { opacity: '1', transform: 'none' } },
       },
       animation: {
         'fade-up': 'fade-up 0.7s cubic-bezier(0.22,1,0.36,1) both',
@@ -28,6 +30,8 @@ const config = {
         'spin-slow': 'spin-slow 60s linear infinite',
         shimmer: 'shimmer 6s linear infinite',
         typing: 'typing 1.2s ease-in-out infinite',
+        'page-in': 'page-in 0.45s cubic-bezier(0.22,1,0.36,1) both',
+        'scale-in': 'scale-in 0.35s cubic-bezier(0.22,1,0.36,1) both',
       },
       fontFamily: {
         bangla: ['var(--font-bangla)', 'ui-sans-serif', 'system-ui', 'sans-serif'],

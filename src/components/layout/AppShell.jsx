@@ -9,6 +9,7 @@ import Footer from './Footer';
 import NavigationProgress from './NavigationProgress';
 import BottomNav from './BottomNav';
 import LocationProvider from '@/providers/LocationProvider';
+import useAutoReveal from '@/hooks/useAutoReveal';
 
 // Records one visit per browser session (Dashboard → Traffic Analytics)
 function useVisitorLog(enabled) {
@@ -43,6 +44,7 @@ export default function AppShell({ children, timeZone }) {
   const isAppRoute = appOnlyRoutes.some((route) => pathname.startsWith(route));
 
   useVisitorLog(!isAppRoute);
+  useAutoReveal(pathname, !isAppRoute);
 
   // useSearchParams inside the progress bar needs its own Suspense boundary
   const progress = (

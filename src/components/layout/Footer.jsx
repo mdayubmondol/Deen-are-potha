@@ -31,6 +31,7 @@ const COLUMNS = [
       { label: 'ইসলামিক কুইজ', href: '/quiz' },
       { label: 'ব্লগ', href: '/blog' },
       { label: 'দৈনিক অগ্রগতি', href: '/progress' },
+      { label: 'ফজরের বীর ক্যাম্পেইন', href: '/fajr' },
     ],
   },
   {

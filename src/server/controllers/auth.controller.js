@@ -4,9 +4,10 @@ import { createSessionToken, clearSessionCookie, setSessionCookie } from '@/lib/
 import { homeForRole } from '@/lib/auth-guard';
 import { getClientIp } from '@/lib/visitor';
 import { isRateLimited } from '@/lib/rate-limit';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { recordLogin } from '@/server/services/audit.service';
 import { createCaptcha, verifyCaptcha } from '@/lib/captcha';
+import { sendWelcomeEmail } from '@/server/services/email.service';
 
 function sessionResponse(user, status = 200, message) {
   const body = { success: true, ...(message && { message }), data: { user: users.toPublicUser(user), redirectTo: homeForRole(user.role) } };
@@ -58,6 +59,8 @@ export async function register({ req }) {
     status: 'active',
   });
   await recordLogin(req, { email: user.email, success: true, reason: 'Registered', user });
+  // Welcome email goes out after the response, so a slow or failing mail server never delays sign-up
+  after(() => sendWelcomeEmail(user));
   return sessionResponse(user, 201, 'অ্যাকাউন্ট তৈরি হয়েছে।');
 }
 

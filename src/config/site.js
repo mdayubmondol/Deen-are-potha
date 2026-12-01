@@ -11,7 +11,7 @@ export const siteConfig = {
   // Printed on share banners
   domain: 'www.deenerpothe.org',
   contact: {
-    email: 'hello@example.com',
+    email: 'info@deenerpothe.org',
     phones: ['+880 1886-588884'],
     address: 'ঢাকা, বাংলাদেশ',
     // Optional Google Maps link ("Open in Maps") and embed URL (map on /contact). Leave empty to hide.

@@ -1,5 +1,5 @@
 import { TbLayoutDashboard } from 'react-icons/tb';
-import { FaGlobe, FaCog, FaSignInAlt, FaHistory, FaNewspaper, FaRobot, FaUsers, FaComments, FaHandHoldingHeart } from 'react-icons/fa';
+import { FaGlobe, FaCog, FaSignInAlt, FaHistory, FaNewspaper, FaRobot, FaUsers, FaComments, FaHandHoldingHeart, FaMosque, FaEnvelope } from 'react-icons/fa';
 
 // Public site navigation (Navbar + Footer)
 export const mainNav = [
@@ -64,6 +64,7 @@ export const dashboardNav = [
     items: [
       { label: 'Blog Posts', href: '/dashboard/blogs', icon: FaNewspaper },
       { label: 'Donations', href: '/dashboard/donations', icon: FaHandHoldingHeart },
+      { label: 'Fajr Challenge', href: '/dashboard/fajr', icon: FaMosque },
       { label: 'Deen AI Q&A', href: '/dashboard/ai-questions', icon: FaComments },
       { label: 'Deen AI Settings', href: '/dashboard/ai', icon: FaRobot },
     ],
@@ -74,6 +75,7 @@ export const dashboardNav = [
       { label: 'Users', href: '/dashboard/users', icon: FaUsers },
       { label: 'Login History', href: '/dashboard/login-history', icon: FaSignInAlt },
       { label: 'User Activity', href: '/dashboard/activity', icon: FaHistory },
+      { label: 'Email Log', href: '/dashboard/emails', icon: FaEnvelope },
     ],
   },
   {
@@ -83,4 +85,4 @@ export const dashboardNav = [
 ];
 
 // Routes where the public Navbar/Footer are hidden
-export const appOnlyRoutes = ['/dashboard', '/login', '/register'];
+export const appOnlyRoutes = ['/dashboard', '/login', '/register', '/fajr/certificate'];

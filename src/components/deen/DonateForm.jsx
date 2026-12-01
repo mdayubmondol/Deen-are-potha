@@ -80,6 +80,10 @@ export default function DonateForm({ presets = [100, 500, 1000, 5000], minAmount
         <FaLock aria-hidden /> {busy ? 'পেমেন্ট পেজে নেওয়া হচ্ছে…' : `৳${toBn(Number(amount || 0).toLocaleString('en-IN'))} অনুদান দিন`}
       </button>
       <p className="text-center text-xs text-subtle">{GATEWAY_NAMES[gateway] || 'SSLCommerz'}-এর নিরাপদ পেমেন্ট গেটওয়ে — কার্ড, বিকাশ, নগদ, রকেট ও ইন্টারনেট ব্যাংকিং।{user ? ' অনুদানটি আপনার প্রোফাইলের ইতিহাসে দেখা যাবে।' : ' লগইন করে দিলে প্রোফাইলে অনুদানের ইতিহাস দেখতে পাবেন।'}</p>
+      {gateway === 'paystation' && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/paystation-methods.png" alt="Verified by PayStation — Visa, Mastercard, American Express, NexusPay, UnionPay, বিকাশ, নগদ, রকেট, উপায়, তাপ, ইসলামিক ওয়ালেট ও আরও অনেক মাধ্যমে পেমেন্ট" width={1920} height={378} loading="lazy" className="h-auto w-full rounded-xl" />
+      )}
     </form>
   );
 }

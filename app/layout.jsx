@@ -1,6 +1,7 @@
 import '@/styles/globals.css';
 import { Hind_Siliguri, Amiri } from 'next/font/google';
 import AppShell from '@/components/layout/AppShell';
+import Analytics from '@/components/layout/Analytics';
 import { siteConfig } from '@/config/site';
 import { getCachedSetting } from '@/server/services/settings.service';
 import { DEFAULT_TIME_ZONE, setTimeZone } from '@/lib/timezone';
@@ -25,6 +26,8 @@ export const metadata = {
     locale: 'bn_BD',
     type: 'website',
   },
+  // Google Search Console ownership check (<meta name="google-site-verification">)
+  verification: { google: siteConfig.analytics?.googleSiteVerification },
 };
 
 export const viewport = {
@@ -60,6 +63,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body suppressHydrationWarning>
         <AppShell timeZone={timeZone}>{children}</AppShell>
+        <Analytics />
       </body>
     </html>
   );

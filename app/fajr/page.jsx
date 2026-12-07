@@ -1,4 +1,3 @@
-import Script from 'next/script';
 import FajrPage from '@/components/fajr/FajrPage';
 
 const title = 'ফজরের বীর — ৪০ দিনের ফজর চ্যালেঞ্জ';
@@ -17,18 +16,7 @@ export const metadata = {
   },
 };
 
-const GA_ID = 'G-3DLQJYS4P3';
-
 // "ফজরের বীর" campaign — inside the main site's Navbar and Footer
 export default function Page() {
-  return (
-    <>
-      <FajrPage />
-      {/* Google Analytics, as on the earlier standalone campaign page */}
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
-      <Script id="fajr-gtag" strategy="afterInteractive">
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
-      </Script>
-    </>
-  );
+  return <FajrPage />; // Google Analytics + Meta Pixel load site-wide (components/layout/Analytics.jsx)
 }

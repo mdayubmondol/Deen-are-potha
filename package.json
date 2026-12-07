@@ -1,6 +1,6 @@
 {
-  "name": "united1",
-  "description": "united1 — clean Next.js starter: Home, About, Contact, Legal, Login and an admin dashboard",
+  "name": "deen-are-potha",
+  "description": "Deen are Potha (দ্বীন এর পথে) — Islamic website: prayer times, Quran, Hadith, Dua, Zakat, Fajr challenge and admin dashboard",
   "private": true,
   "version": "1.0.0",
   "type": "module",

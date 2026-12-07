@@ -28,4 +28,10 @@ export const siteConfig = {
   },
   // Android app on Google Play (badge: public/google-play-badge.svg)
   playStore: 'https://play.google.com/store/apps/details?id=com.deenerpothebd',
+  // Tracking (loaded after the page has finished loading — see components/layout/Analytics.jsx)
+  analytics: {
+    googleAnalyticsId: 'G-3DLQJYS4P3',
+    metaPixelId: '1113011057027736',
+    googleSiteVerification: '1ii22HCnKK4ThQXHlvUJ98jvVx94lGfChmstJeUp5Ck',
+  },
 };

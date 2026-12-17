@@ -46,6 +46,9 @@ export const PROVIDERS = {
 };
 const IDS = Object.keys(PROVIDERS);
 const SETTING_KEY = 'ai';
+// provider 'random' = each question goes to a randomly picked AI from `pool`; if it fails, the next one is tried
+export const RANDOM = 'random';
+const MODES = [...IDS, RANDOM];
 
 export const SYSTEM_PROMPT = `তুমি "দীন এর পথে" ওয়েবসাইটের দ্বীন AI সহকারী। বাংলাদেশের মুসলিমদের ইসলামিক প্রশ্নের উত্তর দাও।
 নিয়ম:
@@ -79,14 +82,15 @@ export async function getAiSettings() {
     })
   );
   const fallback = process.env.GEMINI_API_KEY ? 'gemini' : 'pollinations';
-  return { provider: IDS.includes(stored.provider) ? stored.provider : fallback, providers, envFallback: Boolean(process.env.GEMINI_API_KEY) };
+  const pool = (stored.pool || []).filter((id) => IDS.includes(id));
+  return { provider: MODES.includes(stored.provider) ? stored.provider : fallback, pool, providers, envFallback: Boolean(process.env.GEMINI_API_KEY) };
 }
 
-// input: { provider, models: { id: model }, keys: { id: 'new key' | '' (keep) }, removeKeys: [id] }
+// input: { provider: id | 'random', pool: [id], models: { id: model }, keys: { id: 'new key' | '' (keep) }, removeKeys: [id] }
 export async function saveAiSettings(input = {}, { userId } = {}) {
   const stored = await readStored();
   const provider = str(input.provider, 20);
-  if (!IDS.includes(provider)) throw new HttpError(400, 'Choose an AI provider.');
+  if (!MODES.includes(provider)) throw new HttpError(400, 'Choose an AI provider.');
 
   const models = { ...(stored.models || {}) };
   const keys = { ...(stored.keys || {}) };
@@ -101,32 +105,51 @@ export async function saveAiSettings(input = {}, { userId } = {}) {
     if (input.removeKeys?.includes(id)) delete keys[id];
   }
 
-  await Setting.updateOne({ key: SETTING_KEY }, { $set: { value: { provider, models, keys }, updatedBy: userId } }, { upsert: true });
+  // Random pool: only AIs that can actually answer (key saved, or no key needed)
+  const usable = (id) => Boolean(keys[id]) || PROVIDERS[id].keyOptional;
+  const wanted = Array.isArray(input.pool) ? input.pool : stored.pool || [];
+  const pool = IDS.filter((id) => wanted.includes(id) && usable(id));
+  if (provider === RANDOM && pool.length < 2) throw new HttpError(400, 'Random mode needs at least 2 AIs with a saved key. Tick them below.');
+
+  await Setting.updateOne({ key: SETTING_KEY }, { $set: { value: { provider, pool, models, keys }, updatedBy: userId } }, { upsert: true });
   cache = null;
   return getAiSettings();
 }
 
-// Active provider with its decrypted key (server only). Cached for a minute.
+// The AIs that may answer, with decrypted keys (server only). One entry normally; in Random mode the whole pool.
+// Cached for a minute.
 let cache = null;
-export async function getActiveAi() {
+async function getCandidates() {
   if (cache && cache.expires > Date.now()) return cache.value;
-  let value = null;
+  let value = [];
   try {
     const stored = await readStored();
-    const provider = IDS.includes(stored.provider) ? stored.provider : 'gemini';
-    const key = stored.keys?.[provider] ? decrypt(stored.keys[provider]) : null;
-    if (key || PROVIDERS[provider].keyOptional) value = { provider, key, model: stored.models?.[provider] || PROVIDERS[provider].defaultModel };
+    const configOf = (provider) => {
+      const key = stored.keys?.[provider] ? decrypt(stored.keys[provider]) : null;
+      return key || PROVIDERS[provider].keyOptional ? { provider, key, model: stored.models?.[provider] || PROVIDERS[provider].defaultModel } : null;
+    };
+    const ids = stored.provider === RANDOM ? stored.pool || [] : [IDS.includes(stored.provider) ? stored.provider : 'gemini'];
+    value = ids.filter((id) => IDS.includes(id)).map(configOf).filter(Boolean);
   } catch (error) {
     console.error('AI settings read failed:', error.message);
   }
   // Nothing saved in the dashboard → GEMINI_API_KEY from .env, if present
-  if (!value && process.env.GEMINI_API_KEY) {
-    value = { provider: 'gemini', key: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL || PROVIDERS.gemini.defaultModel };
+  if (!value.length && process.env.GEMINI_API_KEY) {
+    value = [{ provider: 'gemini', key: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL || PROVIDERS.gemini.defaultModel }];
   }
   // Still nothing → the free, keyless Pollinations API (slow: 1 reply / 30 s per server)
-  if (!value) value = { provider: 'pollinations', key: '', model: PROVIDERS.pollinations.defaultModel };
+  if (!value.length) value = [{ provider: 'pollinations', key: '', model: PROVIDERS.pollinations.defaultModel }];
   cache = { value, expires: Date.now() + 60 * 1000 };
   return value;
+}
+
+function shuffle(list) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 }
 
 // ---------- calling the providers ----------
@@ -195,9 +218,29 @@ async function askClaude({ key, model }, messages) {
 
 const CALLERS = { gemini: askGemini, openai: askOpenAI, claude: askClaude, openrouter: askOpenAI, pollinations: askOpenAI };
 
-export async function askAi(messages, config) {
-  const active = config || (await getActiveAi());
+async function askOne(active, messages) {
   return { text: await CALLERS[active.provider](active, messages), provider: active.provider, model: active.model };
+}
+
+// With `config`: that AI only. Without: the saved choice — in Random mode a random AI from the pool,
+// and if it errors or answers nothing, the next one (each AI is tried at most once).
+export async function askAi(messages, config) {
+  if (config) return askOne(config, messages);
+  const order = shuffle(await getCandidates());
+  let lastError = null;
+  let empty = null;
+  for (const active of order) {
+    try {
+      const result = await askOne(active, messages);
+      if (result.text) return result;
+      empty = result;
+    } catch (error) {
+      if (order.length > 1) console.error(`Deen AI: ${active.provider} failed, trying another:`, error.message);
+      lastError = error;
+    }
+  }
+  if (empty) return empty;
+  throw lastError;
 }
 
 // Dashboard "Test" button: uses the saved key for `provider` (or a key typed but not yet saved)

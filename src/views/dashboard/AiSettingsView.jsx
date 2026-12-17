@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { FaCheckCircle, FaKey, FaRobot, FaTrash } from 'react-icons/fa';
+import { FaCheckCircle, FaKey, FaRandom, FaRobot, FaTrash } from 'react-icons/fa';
 import useApi from '@/hooks/useApi';
 import { apiSecure, apiError } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
@@ -14,22 +14,39 @@ import { FormSkeleton } from '@/components/loading/PageSkeletons';
 
 function Editor({ initial, onSaved }) {
   const [provider, setProvider] = useState(initial.provider);
+  // Which AI's model/key form is open (in Random mode `provider` is 'random', so this is kept apart)
+  const [editing, setEditing] = useState(initial.provider === 'random' ? initial.pool[0] || 'gemini' : initial.provider);
+  const [pool, setPool] = useState(initial.pool || []);
   const [models, setModels] = useState(Object.fromEntries(Object.entries(initial.providers).map(([id, p]) => [id, p.model])));
   const [keys, setKeys] = useState({});
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [status, setStatus] = useState({ type: '', message: '' });
   const [testAnswer, setTestAnswer] = useState('');
-  const info = initial.providers[provider];
+  const info = initial.providers[editing];
+  const isRandom = provider === 'random';
+  const usable = (id) => initial.providers[id].hasKey || initial.providers[id].keyOptional || Boolean(keys[id]);
+  const togglePool = (id) => setPool((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
+  const choose = (id) => {
+    setProvider(id);
+    if (id !== 'random') setEditing(id);
+  };
 
   async function save(removeKeys = []) {
     setSaving(true);
     setStatus({ type: '', message: '' });
     try {
-      const res = await apiSecure.put('/ai-settings', { provider, models, keys, removeKeys });
+      const res = await apiSecure.put('/ai-settings', { provider, pool, models, keys, removeKeys });
+      const saved = res.data.data;
       setKeys({});
-      onSaved(res.data.data);
-      setStatus({ type: 'success', message: `Saved. Deen AI now answers with ${res.data.data.providers[provider].name}.` });
+      setPool(saved.pool);
+      onSaved(saved);
+      setStatus({
+        type: 'success',
+        message: isRandom
+          ? `Saved. Each question now goes to a random AI: ${saved.pool.map((id) => saved.providers[id].name).join(', ')}.`
+          : `Saved. Deen AI now answers with ${saved.providers[provider].name}.`,
+      });
     } catch (err) {
       setStatus({ type: 'error', message: apiError(err, 'Could not save.') });
     } finally {
@@ -42,7 +59,7 @@ function Editor({ initial, onSaved }) {
     setTestAnswer('');
     setStatus({ type: '', message: '' });
     try {
-      const res = await apiSecure.post('/ai-settings/test', { provider, model: models[provider], key: keys[provider] || '' });
+      const res = await apiSecure.post('/ai-settings/test', { provider: editing, model: models[editing], key: keys[editing] || '' });
       setTestAnswer(res.data.data.text || '(empty answer)');
       setStatus({ type: 'success', message: 'It works — the provider answered.' });
     } catch (err) {
@@ -60,7 +77,7 @@ function Editor({ initial, onSaved }) {
             <button
               key={id}
               type="button"
-              onClick={() => setProvider(id)}
+              onClick={() => choose(id)}
               className={cn('rounded-xl border p-4 text-left transition', id === provider ? 'border-primary-600 bg-primary-50 ring-2 ring-primary-600/20 dark:bg-primary-500/10' : 'border-line/15 hover:border-primary-400')}
             >
               <div className="flex items-center justify-between gap-2">
@@ -73,8 +90,46 @@ function Editor({ initial, onSaved }) {
               </div>
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => choose('random')}
+            className={cn('rounded-xl border border-dashed p-4 text-left transition', isRandom ? 'border-primary-600 bg-primary-50 ring-2 ring-primary-600/20 dark:bg-primary-500/10' : 'border-line/25 hover:border-primary-400')}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2 font-semibold text-ink"><FaRandom className="text-primary-600" aria-hidden /> Random AI</span>
+              {initial.provider === 'random' && <Badge color="green">Active</Badge>}
+            </div>
+            <p className="mt-2 text-xs text-subtle">Each question goes to a randomly picked AI. If it fails, another one answers.</p>
+          </button>
         </div>
       </Card>
+
+      {isRandom && (
+        <Card title="Random — which AIs take part">
+          <div className="space-y-2">
+            {Object.entries(initial.providers).map(([id, p]) => {
+              const can = usable(id);
+              return (
+                <div key={id} className={cn('flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3', editing === id ? 'border-primary-400' : 'border-line/15')}>
+                  <label className={cn('flex items-center gap-3', can ? 'cursor-pointer' : 'cursor-not-allowed opacity-60')}>
+                    <input type="checkbox" className="h-4 w-4 accent-primary-600" checked={can && pool.includes(id)} disabled={!can} onChange={() => togglePool(id)} />
+                    <span className="font-medium text-ink">{p.name}</span>
+                    <span className="text-xs text-subtle">{models[id] || p.defaultModel}</span>
+                    {!can && <Badge color="amber">Needs a key</Badge>}
+                  </label>
+                  <Button variant="ghost" size="sm" onClick={() => setEditing(id)}>
+                    <FaKey aria-hidden /> {can ? 'Model / key' : 'Add key'}
+                  </Button>
+                </div>
+              );
+            })}
+            <p className="text-xs text-subtle">
+              Tick at least 2. {pool.filter(usable).length} selected. Each answer in Deen AI Q&amp;A shows which AI wrote it.
+              {pool.includes('pollinations') && ' Pollinations without a key is slow (1 reply / 30 s); when it is busy another AI answers instead.'}
+            </p>
+          </div>
+        </Card>
+      )}
 
       <Card title={`2. ${info.name} settings`}>
         <div className="space-y-4">
@@ -120,13 +175,13 @@ function Editor({ initial, onSaved }) {
 
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => save()} disabled={saving}>
-              <FaCheckCircle aria-hidden /> {saving ? 'Saving…' : `Save & use ${info.name}`}
+              <FaCheckCircle aria-hidden /> {saving ? 'Saving…' : isRandom ? 'Save & use Random AI' : `Save & use ${info.name}`}
             </Button>
             <Button variant="secondary" onClick={test} disabled={testing}>
               <FaKey aria-hidden /> {testing ? 'Testing…' : 'Test'}
             </Button>
             {info.hasKey && (
-              <Button variant="ghost" onClick={() => window.confirm(`Delete the saved ${info.name} key?`) && save([provider])} disabled={saving}>
+              <Button variant="ghost" onClick={() => window.confirm(`Delete the saved ${info.name} key?`) && save([editing])} disabled={saving}>
                 <FaTrash aria-hidden /> Remove key
               </Button>
             )}

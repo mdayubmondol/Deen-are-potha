@@ -1,5 +1,5 @@
 import { TbLayoutDashboard } from 'react-icons/tb';
-import { FaGlobe, FaCog, FaSignInAlt, FaHistory, FaNewspaper, FaRobot, FaUsers, FaComments, FaHandHoldingHeart, FaMosque, FaEnvelope } from 'react-icons/fa';
+import { FaGlobe, FaCog, FaSignInAlt, FaHistory, FaNewspaper, FaRobot, FaUsers, FaComments, FaHandHoldingHeart, FaMosque, FaEnvelope, FaMobileAlt, FaUserFriends, FaShoppingCart, FaExchangeAlt, FaCommentDots, FaLayerGroup, FaBrain, FaPlug } from 'react-icons/fa';
 
 // Public site navigation (Navbar + Footer)
 export const mainNav = [
@@ -66,7 +66,20 @@ export const dashboardNav = [
       { label: 'Donations', href: '/dashboard/donations', icon: FaHandHoldingHeart },
       { label: 'Fajr Challenge', href: '/dashboard/fajr', icon: FaMosque },
       { label: 'Deen AI Q&A', href: '/dashboard/ai-questions', icon: FaComments },
-      { label: 'Deen AI Settings', href: '/dashboard/ai', icon: FaRobot },
+      { label: 'Own AI (Train)', href: '/dashboard/ai-brain', icon: FaBrain },
+      { label: 'Deen AI Settings', href: '/dashboard/ai', icon: FaRobot, exact: true },
+    ],
+  },
+  {
+    title: 'Mobile App',
+    items: [
+      { label: 'App Overview', href: '/dashboard/app', icon: FaMobileAlt, exact: true },
+      { label: 'App Content', href: '/dashboard/app/content', icon: FaLayerGroup },
+      { label: 'App Users', href: '/dashboard/app/users', icon: FaUserFriends },
+      { label: 'App Purchases', href: '/dashboard/app/purchases', icon: FaShoppingCart },
+      { label: 'Point Conversions', href: '/dashboard/app/conversions', icon: FaExchangeAlt },
+      { label: 'App Feedback', href: '/dashboard/app/feedback', icon: FaCommentDots },
+      { label: 'AI API', href: '/dashboard/ai-api', icon: FaPlug },
     ],
   },
   {

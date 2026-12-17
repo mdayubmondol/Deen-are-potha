@@ -1,0 +1,2397 @@
+{
+  "generatedAt": "2026-12-17T16:28:42.546Z",
+  "knowledgeBase": {
+    "topics": 146,
+    "rows": 2000,
+    "entries": 1261,
+    "merged": 739
+  },
+  "testSet": {
+    "inScope": 146,
+    "inScopeNoisy": 146,
+    "nearMiss": 50,
+    "outOfScopeIslamic": 30,
+    "outOfScopeOther": 20,
+    "leakedFromTraining": 0
+  },
+  "presets": {
+    "strict": {
+      "score": 0.55,
+      "cover": 0.9,
+      "coverBack": 0.7
+    },
+    "balanced": {
+      "score": 0.45,
+      "cover": 0.85,
+      "coverBack": 0.6
+    },
+    "loose": {
+      "score": 0.35,
+      "cover": 0.75,
+      "coverBack": 0.5
+    }
+  },
+  "main": {
+    "Exact match": {
+      "at0": 0,
+      "at2": 0,
+      "at5": 0
+    },
+    "Word TF-IDF": {
+      "at0": 0.3150684931506849,
+      "at2": 0.3698630136986301,
+      "at5": 0.4589041095890411
+    },
+    "BM25": {
+      "at0": 0.2671232876712329,
+      "at2": 0.273972602739726,
+      "at5": 0.3493150684931507
+    },
+    "Char 3-gram TF-IDF": {
+      "at0": 0.2465753424657534,
+      "at2": 0.2945205479452055,
+      "at5": 0.5821917808219178
+    },
+    "Proposed (score only, no guard)": {
+      "at0": 0.363013698630137,
+      "at2": 0.4383561643835616,
+      "at5": 0.4794520547945205
+    },
+    "Proposed (with coverage guard)": {
+      "at0": 0.3013698630136986,
+      "at2": 0.3013698630136986,
+      "at5": 0.3013698630136986
+    }
+  },
+  "presetResults": {
+    "strict": {
+      "coverage": 0.2465753424657534,
+      "inWrong": 0,
+      "noisyCoverage": 0.18493150684931506,
+      "noisyWrong": 0,
+      "falseAnswerNeg": 0,
+      "nearMissFalse": 0,
+      "oosFalse": 0,
+      "precision": 1,
+      "wrongShareAll": 0,
+      "llmCallsAvoided": 0.14634146341463414,
+      "answered": 36,
+      "n": 246
+    },
+    "balanced": {
+      "coverage": 0.2945205479452055,
+      "inWrong": 0,
+      "noisyCoverage": 0.2328767123287671,
+      "noisyWrong": 0,
+      "falseAnswerNeg": 0,
+      "nearMissFalse": 0,
+      "oosFalse": 0,
+      "precision": 1,
+      "wrongShareAll": 0,
+      "llmCallsAvoided": 0.17479674796747968,
+      "answered": 43,
+      "n": 246
+    },
+    "loose": {
+      "coverage": 0.3493150684931507,
+      "inWrong": 0.0136986301369863,
+      "noisyCoverage": 0.2876712328767123,
+      "noisyWrong": 0.0136986301369863,
+      "falseAnswerNeg": 0,
+      "nearMissFalse": 0,
+      "oosFalse": 0,
+      "precision": 0.9622641509433962,
+      "wrongShareAll": 0.008130081300813009,
+      "llmCallsAvoided": 0.2073170731707317,
+      "answered": 53,
+      "n": 246
+    },
+    "balanced, no guard": {
+      "coverage": 0.589041095890411,
+      "inWrong": 0.0547945205479452,
+      "noisyCoverage": 0.5205479452054794,
+      "noisyWrong": 0.04794520547945205,
+      "falseAnswerNeg": 0.11,
+      "nearMissFalse": 0.2,
+      "oosFalse": 0.02,
+      "precision": 0.819047619047619,
+      "wrongShareAll": 0.07723577235772358,
+      "llmCallsAvoided": 0.34959349593495936,
+      "answered": 105,
+      "n": 246
+    }
+  },
+  "failureCounts": {
+    "wrong": 0,
+    "deferredInScope": 103,
+    "deferredNoisy": 112
+  },
+  "failures": [
+    {
+      "kind": "in",
+      "q": "ফজরে মোট কয় রাকাত নামাজ পড়তে হয়",
+      "gold": 0,
+      "predicted": 6,
+      "answered": false,
+      "score": 0.468,
+      "cover": 0.597,
+      "coverBack": 0.617
+    },
+    {
+      "kind": "in",
+      "q": "যোহরের ওয়াক্তে কত রাকাত পড়তে হয় জানতে চাই",
+      "gold": 1,
+      "predicted": 1,
+      "answered": false,
+      "score": 0.437,
+      "cover": 0.618,
+      "coverBack": 0.844
+    },
+    {
+      "kind": "in",
+      "q": "আসর ওয়াক্তের নামাজ মোট কত রাকাত",
+      "gold": 2,
+      "predicted": 6,
+      "answered": false,
+      "score": 0.393,
+      "cover": 0.448,
+      "coverBack": 0.617
+    },
+    {
+      "kind": "in",
+      "q": "মাগরিবের ওয়াক্তে কয় রাকাত নামাজ",
+      "gold": 3,
+      "predicted": 3,
+      "answered": false,
+      "score": 0.426,
+      "cover": 0.657,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "ইশার ওয়াক্তে মোট কত রাকাত পড়ব",
+      "gold": 4,
+      "predicted": 6,
+      "answered": false,
+      "score": 0.499,
+      "cover": 0.656,
+      "coverBack": 0.662
+    },
+    {
+      "kind": "in",
+      "q": "শুক্রবারের জুমায় কয় রাকাত নামাজ পড়তে হয়",
+      "gold": 5,
+      "predicted": 106,
+      "answered": false,
+      "score": 0.308,
+      "cover": 0.299,
+      "coverBack": 0.589
+    },
+    {
+      "kind": "in",
+      "q": "পাঁচ ওয়াক্ত মিলে ফরজ রাকাতের সংখ্যা কত",
+      "gold": 6,
+      "predicted": 6,
+      "answered": false,
+      "score": 0.203,
+      "cover": 0.585,
+      "coverBack": 0.783
+    },
+    {
+      "kind": "in",
+      "q": "বিতরের নামাজ পড়ার পদ্ধতি বলুন",
+      "gold": 7,
+      "predicted": 7,
+      "answered": false,
+      "score": 0.23,
+      "cover": 0.348,
+      "coverBack": 0.449
+    },
+    {
+      "kind": "in",
+      "q": "ওযুতে ফরজ কাজ কয়টি",
+      "gold": 8,
+      "predicted": 8,
+      "answered": false,
+      "score": 0.497,
+      "cover": 0.439,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "ওজু করার সঠিক পদ্ধতি কি",
+      "gold": 9,
+      "predicted": 9,
+      "answered": false,
+      "score": 0.276,
+      "cover": 0.43,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "কোন কাজে ওযু নষ্ট হয়ে যায়",
+      "gold": 10,
+      "predicted": 10,
+      "answered": false,
+      "score": 0.364,
+      "cover": 0.361,
+      "coverBack": 0.647
+    },
+    {
+      "kind": "in",
+      "q": "পানি না থাকলে তায়াম্মুম করার পদ্ধতি",
+      "gold": 12,
+      "predicted": 12,
+      "answered": false,
+      "score": 0.689,
+      "cover": 0.573,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "সিজদায়ে সাহু দেওয়ার নিয়ম",
+      "gold": 14,
+      "predicted": 134,
+      "answered": false,
+      "score": 0.332,
+      "cover": 0.621,
+      "coverBack": 0.582
+    },
+    {
+      "kind": "in",
+      "q": "মুসাফির অবস্থায় কসর নামাজের নিয়ম",
+      "gold": 15,
+      "predicted": 45,
+      "answered": false,
+      "score": 0.303,
+      "cover": 0.377,
+      "coverBack": 0.446
+    },
+    {
+      "kind": "in",
+      "q": "কাযা নামায আদায়ের পদ্ধতি",
+      "gold": 16,
+      "predicted": 16,
+      "answered": false,
+      "score": 0.557,
+      "cover": 0.596,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "তাহাজ্জুদ কখন পড়তে হয়",
+      "gold": 17,
+      "predicted": 17,
+      "answered": false,
+      "score": 0.487,
+      "cover": 0.599,
+      "coverBack": 0.684
+    },
+    {
+      "kind": "in",
+      "q": "চাশতের নামাজ কখন পড়ব",
+      "gold": 18,
+      "predicted": 18,
+      "answered": false,
+      "score": 0.563,
+      "cover": 0.519,
+      "coverBack": 0.685
+    },
+    {
+      "kind": "in",
+      "q": "নামাজের মাকরুহ ও নিষিদ্ধ সময় কোনগুলো",
+      "gold": 19,
+      "predicted": 19,
+      "answered": false,
+      "score": 0.531,
+      "cover": 0.674,
+      "coverBack": 0.855
+    },
+    {
+      "kind": "in",
+      "q": "ঈদের সালাত আদায়ের পদ্ধতি",
+      "gold": 21,
+      "predicted": 21,
+      "answered": false,
+      "score": 0.516,
+      "cover": 0.579,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "অসুস্থ মানুষ বসে নামাজ পড়তে পারবে",
+      "gold": 24,
+      "predicted": 24,
+      "answered": false,
+      "score": 0.506,
+      "cover": 0.328,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "মাসিক চলাকালীন নামাজ পড়া যায়",
+      "gold": 25,
+      "predicted": 25,
+      "answered": false,
+      "score": 0.256,
+      "cover": 0.489,
+      "coverBack": 0.467
+    },
+    {
+      "kind": "in",
+      "q": "আজান শুনে কি জবাব দিব",
+      "gold": 26,
+      "predicted": 114,
+      "answered": false,
+      "score": 0.308,
+      "cover": 0.196,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "ফরজ নামাজের পরে কোন তাসবিহ পড়ব",
+      "gold": 27,
+      "predicted": 27,
+      "answered": false,
+      "score": 0.328,
+      "cover": 0.412,
+      "coverBack": 0.66
+    },
+    {
+      "kind": "in",
+      "q": "নামাজের সময় মোবাইল বেজে উঠলে নামাজ ভাঙবে",
+      "gold": 29,
+      "predicted": 123,
+      "answered": false,
+      "score": 0.214,
+      "cover": 0.209,
+      "coverBack": 0.546
+    },
+    {
+      "kind": "in",
+      "q": "নারী ও পুরুষের নামাজে কি পার্থক্য আছে",
+      "gold": 30,
+      "predicted": 30,
+      "answered": false,
+      "score": 0.35,
+      "cover": 0.425,
+      "coverBack": 0.41
+    },
+    {
+      "kind": "in",
+      "q": "কোন কাজে রোজা নষ্ট হয়ে যায়",
+      "gold": 31,
+      "predicted": 31,
+      "answered": false,
+      "score": 0.324,
+      "cover": 0.318,
+      "coverBack": 0.602
+    },
+    {
+      "kind": "in",
+      "q": "ভুলবশত খেয়ে ফেললে রোজা ভাঙবে",
+      "gold": 32,
+      "predicted": 32,
+      "answered": false,
+      "score": 0.564,
+      "cover": 0.546,
+      "coverBack": 0.632
+    },
+    {
+      "kind": "in",
+      "q": "সেহেরি খাওয়ার শেষ সময় কখন",
+      "gold": 33,
+      "predicted": 33,
+      "answered": false,
+      "score": 0.469,
+      "cover": 0.486,
+      "coverBack": 0.688
+    },
+    {
+      "kind": "in",
+      "q": "ইফতার করার সময় কোন দোয়া পড়ব",
+      "gold": 34,
+      "predicted": 34,
+      "answered": false,
+      "score": 0.36,
+      "cover": 0.517,
+      "coverBack": 0.636
+    },
+    {
+      "kind": "in",
+      "q": "রোযা রেখে টুথপেস্ট দিয়ে দাঁত মাজা যাবে",
+      "gold": 36,
+      "predicted": 36,
+      "answered": false,
+      "score": 0.206,
+      "cover": 0.206,
+      "coverBack": 0.342
+    },
+    {
+      "kind": "in",
+      "q": "রোজা ভাঙার কাফফারা কত",
+      "gold": 37,
+      "predicted": 37,
+      "answered": false,
+      "score": 0.465,
+      "cover": 0.677,
+      "coverBack": 0.639
+    },
+    {
+      "kind": "in",
+      "q": "রোজার ফিদিয়া কি",
+      "gold": 38,
+      "predicted": 38,
+      "answered": false,
+      "score": 0.743,
+      "cover": 0.705,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "শাওয়ালের ৬টি রোজার ফজিলত",
+      "gold": 39,
+      "predicted": 39,
+      "answered": false,
+      "score": 0.343,
+      "cover": 0.578,
+      "coverBack": 0.568
+    },
+    {
+      "kind": "in",
+      "q": "আশুরার রোযা কবে রাখতে হয়",
+      "gold": 40,
+      "predicted": 40,
+      "answered": false,
+      "score": 0.749,
+      "cover": 0.673,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "আইয়ামে বিজের রোজা কোন দিনগুলোতে",
+      "gold": 42,
+      "predicted": 42,
+      "answered": false,
+      "score": 0.707,
+      "cover": 0.633,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "কোন দিনগুলোতে রোজা রাখা নিষেধ",
+      "gold": 44,
+      "predicted": 44,
+      "answered": false,
+      "score": 0.428,
+      "cover": 0.586,
+      "coverBack": 0.491
+    },
+    {
+      "kind": "in",
+      "q": "ইতেকাফ কাকে বলে",
+      "gold": 47,
+      "predicted": 47,
+      "answered": false,
+      "score": 0.354,
+      "cover": 0.312,
+      "coverBack": 0.718
+    },
+    {
+      "kind": "in",
+      "q": "লাইলাতুল কদর কোন রাতে",
+      "gold": 48,
+      "predicted": 48,
+      "answered": false,
+      "score": 0.751,
+      "cover": 0.719,
+      "coverBack": 0.845
+    },
+    {
+      "kind": "in",
+      "q": "সদকাতুল ফিতর কত দিতে হয়",
+      "gold": 49,
+      "predicted": 49,
+      "answered": false,
+      "score": 0.547,
+      "cover": 0.85,
+      "coverBack": 0.457
+    },
+    {
+      "kind": "in",
+      "q": "রমজান মাসের ফজিলত কি",
+      "gold": 50,
+      "predicted": 50,
+      "answered": false,
+      "score": 0.553,
+      "cover": 0.732,
+      "coverBack": 0.645
+    },
+    {
+      "kind": "in",
+      "q": "যাকাত ফরজ হওয়ার নিসাব কত",
+      "gold": 51,
+      "predicted": 51,
+      "answered": false,
+      "score": 0.68,
+      "cover": 0.559,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "যাকাত শতকরা কত দিতে হয়",
+      "gold": 52,
+      "predicted": 51,
+      "answered": false,
+      "score": 0.124,
+      "cover": 0.376,
+      "coverBack": 0.521
+    },
+    {
+      "kind": "in",
+      "q": "যাকাত কাকে দেওয়া যায়",
+      "gold": 53,
+      "predicted": 53,
+      "answered": false,
+      "score": 0.118,
+      "cover": 0.258,
+      "coverBack": 0.386
+    },
+    {
+      "kind": "in",
+      "q": "পরিধানের গহনার যাকাত দিতে হবে",
+      "gold": 54,
+      "predicted": 54,
+      "answered": false,
+      "score": 0.373,
+      "cover": 0.606,
+      "coverBack": 0.346
+    },
+    {
+      "kind": "in",
+      "q": "মা বাবাকে যাকাত দেয়া যাবে কি",
+      "gold": 55,
+      "predicted": 111,
+      "answered": false,
+      "score": 0.555,
+      "cover": 0.771,
+      "coverBack": 0.628
+    },
+    {
+      "kind": "in",
+      "q": "ব্যাংকে রাখা টাকার উপর যাকাত দিতে হবে",
+      "gold": 56,
+      "predicted": 56,
+      "answered": false,
+      "score": 0.354,
+      "cover": 0.619,
+      "coverBack": 0.687
+    },
+    {
+      "kind": "in",
+      "q": "ঋণ থাকলে কি যাকাত দেওয়া লাগবে",
+      "gold": 58,
+      "predicted": 58,
+      "answered": false,
+      "score": 0.702,
+      "cover": 0.578,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "উমরা পালনের নিয়ম",
+      "gold": 61,
+      "predicted": 61,
+      "answered": false,
+      "score": 0.369,
+      "cover": 0.521,
+      "coverBack": 0.815
+    },
+    {
+      "kind": "in",
+      "q": "হজের তালবিয়া কি",
+      "gold": 62,
+      "predicted": 62,
+      "answered": false,
+      "score": 0.653,
+      "cover": 0.541,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "কোরবানির পশুর বয়স কত লাগবে",
+      "gold": 64,
+      "predicted": 64,
+      "answered": false,
+      "score": 0.716,
+      "cover": 0.747,
+      "coverBack": 0.754
+    },
+    {
+      "kind": "in",
+      "q": "একটা গরুতে কয় ভাগ দেওয়া যায়",
+      "gold": 65,
+      "predicted": 65,
+      "answered": false,
+      "score": 0.349,
+      "cover": 0.83,
+      "coverBack": 0.484
+    },
+    {
+      "kind": "in",
+      "q": "আকিকা কখন দিতে হয়",
+      "gold": 68,
+      "predicted": 68,
+      "answered": false,
+      "score": 0.396,
+      "cover": 0.605,
+      "coverBack": 0.534
+    },
+    {
+      "kind": "in",
+      "q": "আল্লাহর কাছে সবচেয়ে প্রিয় নাম কোনটি",
+      "gold": 70,
+      "predicted": 70,
+      "answered": false,
+      "score": 0.729,
+      "cover": 0.792,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "কোরআনে সূরা কয়টি",
+      "gold": 71,
+      "predicted": 129,
+      "answered": false,
+      "score": 0.412,
+      "cover": 0.759,
+      "coverBack": 0.433
+    },
+    {
+      "kind": "in",
+      "q": "সর্বপ্রথম কোন আয়াত নাজিল হয়",
+      "gold": 72,
+      "predicted": 72,
+      "answered": false,
+      "score": 0.563,
+      "cover": 0.608,
+      "coverBack": 0.684
+    },
+    {
+      "kind": "in",
+      "q": "শুক্রবার সূরা কাহফ পড়ার ফজিলত কি",
+      "gold": 75,
+      "predicted": 75,
+      "answered": false,
+      "score": 0.606,
+      "cover": 0.675,
+      "coverBack": 0.607
+    },
+    {
+      "kind": "in",
+      "q": "কুরআন পড়ার ফজিলত কি",
+      "gold": 78,
+      "predicted": 78,
+      "answered": false,
+      "score": 0.309,
+      "cover": 1,
+      "coverBack": 0.522
+    },
+    {
+      "kind": "in",
+      "q": "রাতে ঘুমের আগে কোন দোয়া পড়ব",
+      "gold": 80,
+      "predicted": 80,
+      "answered": false,
+      "score": 0.746,
+      "cover": 0.766,
+      "coverBack": 0.908
+    },
+    {
+      "kind": "in",
+      "q": "ঘুম থেকে উঠে কোন দোয়া পড়ব",
+      "gold": 81,
+      "predicted": 81,
+      "answered": false,
+      "score": 0.327,
+      "cover": 0.459,
+      "coverBack": 0.637
+    },
+    {
+      "kind": "in",
+      "q": "খাবার খাওয়ার শুরুতে কোন দোয়া",
+      "gold": 82,
+      "predicted": 82,
+      "answered": false,
+      "score": 0.48,
+      "cover": 0.761,
+      "coverBack": 0.618
+    },
+    {
+      "kind": "in",
+      "q": "খাবার খাওয়ার পরের দোয়া কি",
+      "gold": 83,
+      "predicted": 83,
+      "answered": false,
+      "score": 0.753,
+      "cover": 0.671,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "টয়লেটে যাওয়ার দোয়া",
+      "gold": 84,
+      "predicted": 86,
+      "answered": false,
+      "score": 0.421,
+      "cover": 0.52,
+      "coverBack": 0.52
+    },
+    {
+      "kind": "in",
+      "q": "ভ্রমণের দোয়া কি",
+      "gold": 85,
+      "predicted": 45,
+      "answered": false,
+      "score": 0.424,
+      "cover": 0.754,
+      "coverBack": 0.425
+    },
+    {
+      "kind": "in",
+      "q": "বাড়ি থেকে বের হওয়ার সময় দোয়া",
+      "gold": 86,
+      "predicted": 130,
+      "answered": false,
+      "score": 0.479,
+      "cover": 0.612,
+      "coverBack": 0.763
+    },
+    {
+      "kind": "in",
+      "q": "মা বাবার জন্য দোয়া কি",
+      "gold": 87,
+      "predicted": 111,
+      "answered": false,
+      "score": 0.563,
+      "cover": 0.819,
+      "coverBack": 0.628
+    },
+    {
+      "kind": "in",
+      "q": "জ্ঞান বাড়ানোর দোয়া",
+      "gold": 89,
+      "predicted": 89,
+      "answered": false,
+      "score": 0.295,
+      "cover": 0.503,
+      "coverBack": 0.574
+    },
+    {
+      "kind": "in",
+      "q": "বিপদ থেকে বাঁচার দোয়া",
+      "gold": 90,
+      "predicted": 90,
+      "answered": false,
+      "score": 0.419,
+      "cover": 0.578,
+      "coverBack": 0.691
+    },
+    {
+      "kind": "in",
+      "q": "হাঁচির পর কি বলতে হয়",
+      "gold": 91,
+      "predicted": 91,
+      "answered": false,
+      "score": 0.38,
+      "cover": 0.689,
+      "coverBack": 0.63
+    },
+    {
+      "kind": "in",
+      "q": "রোগী দেখতে গেলে কি দোয়া পড়ব",
+      "gold": 92,
+      "predicted": 92,
+      "answered": false,
+      "score": 0.486,
+      "cover": 0.544,
+      "coverBack": 0.532
+    },
+    {
+      "kind": "in",
+      "q": "মৃত্যুর খবর শুনলে কি বলতে হয়",
+      "gold": 94,
+      "predicted": 26,
+      "answered": false,
+      "score": 0.436,
+      "cover": 0.434,
+      "coverBack": 0.685
+    },
+    {
+      "kind": "in",
+      "q": "সকাল সন্ধ্যায় কোন জিকির করব",
+      "gold": 95,
+      "predicted": 95,
+      "answered": false,
+      "score": 0.403,
+      "cover": 1,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "কালিমা তাইয়িবা কি",
+      "gold": 96,
+      "predicted": 96,
+      "answered": false,
+      "score": 0.709,
+      "cover": 1,
+      "coverBack": 0.536
+    },
+    {
+      "kind": "in",
+      "q": "ইসলামের রুকন কয়টি",
+      "gold": 97,
+      "predicted": 98,
+      "answered": false,
+      "score": 0.496,
+      "cover": 0.627,
+      "coverBack": 0.583
+    },
+    {
+      "kind": "in",
+      "q": "নবী মুহাম্মদ কবে জন্মগ্রহণ করেন",
+      "gold": 99,
+      "predicted": 99,
+      "answered": false,
+      "score": 0.578,
+      "cover": 0.551,
+      "coverBack": 0.742
+    },
+    {
+      "kind": "in",
+      "q": "নবীজির পিতা মাতার নাম",
+      "gold": 100,
+      "predicted": 87,
+      "answered": false,
+      "score": 0.462,
+      "cover": 0.521,
+      "coverBack": 0.634
+    },
+    {
+      "kind": "in",
+      "q": "খুলাফায়ে রাশেদীন কারা ছিলেন",
+      "gold": 101,
+      "predicted": 101,
+      "answered": false,
+      "score": 0.446,
+      "cover": 0.431,
+      "coverBack": 0.654
+    },
+    {
+      "kind": "in",
+      "q": "কোরআনে কতজন নবীর নাম এসেছে",
+      "gold": 102,
+      "predicted": 102,
+      "answered": false,
+      "score": 0.719,
+      "cover": 0.689,
+      "coverBack": 0.902
+    },
+    {
+      "kind": "in",
+      "q": "হিজরি সন কিভাবে শুরু হয়",
+      "gold": 104,
+      "predicted": 104,
+      "answered": false,
+      "score": 0.453,
+      "cover": 0.609,
+      "coverBack": 0.704
+    },
+    {
+      "kind": "in",
+      "q": "শবে বরাতে কি আমল করব",
+      "gold": 105,
+      "predicted": 105,
+      "answered": false,
+      "score": 0.328,
+      "cover": 0.533,
+      "coverBack": 0.622
+    },
+    {
+      "kind": "in",
+      "q": "তাকদীর কাকে বলে",
+      "gold": 107,
+      "predicted": 107,
+      "answered": false,
+      "score": 0.429,
+      "cover": 0.303,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "বিবাহের শর্ত কি",
+      "gold": 108,
+      "predicted": 108,
+      "answered": false,
+      "score": 0.25,
+      "cover": 0.367,
+      "coverBack": 0.455
+    },
+    {
+      "kind": "in",
+      "q": "মোহরানা কত হতে হবে",
+      "gold": 109,
+      "predicted": 109,
+      "answered": false,
+      "score": 0.435,
+      "cover": 0.486,
+      "coverBack": 0.577
+    },
+    {
+      "kind": "in",
+      "q": "ইদ্দতের সময় কত দিন",
+      "gold": 110,
+      "predicted": 110,
+      "answered": false,
+      "score": 0.576,
+      "cover": 0.746,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "পিতা মাতার হক কি কি",
+      "gold": 111,
+      "predicted": 87,
+      "answered": false,
+      "score": 0.547,
+      "cover": 0.658,
+      "coverBack": 0.634
+    },
+    {
+      "kind": "in",
+      "q": "প্রতিবেশীর অধিকার কি",
+      "gold": 112,
+      "predicted": 112,
+      "answered": false,
+      "score": 0.287,
+      "cover": 0.379,
+      "coverBack": 0.476
+    },
+    {
+      "kind": "in",
+      "q": "গীবত কাকে বলে",
+      "gold": 113,
+      "predicted": 113,
+      "answered": false,
+      "score": 0.417,
+      "cover": 0.296,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "সালামের জবাব দেওয়া কি ওয়াজিব",
+      "gold": 114,
+      "predicted": 114,
+      "answered": false,
+      "score": 0.545,
+      "cover": 0.51,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "সিগারেট খাওয়া কি হারাম",
+      "gold": 116,
+      "predicted": 116,
+      "answered": false,
+      "score": 0.649,
+      "cover": 0.686,
+      "coverBack": 0.695
+    },
+    {
+      "kind": "in",
+      "q": "সদকায়ে জারিয়া কাকে বলে",
+      "gold": 117,
+      "predicted": 117,
+      "answered": false,
+      "score": 0.612,
+      "cover": 0.476,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "মৃত মা বাবার জন্য কি করতে পারি",
+      "gold": 118,
+      "predicted": 111,
+      "answered": false,
+      "score": 0.383,
+      "cover": 0.417,
+      "coverBack": 0.628
+    },
+    {
+      "kind": "in",
+      "q": "হালাল রুজির গুরুত্ব কি",
+      "gold": 120,
+      "predicted": 120,
+      "answered": false,
+      "score": 0.361,
+      "cover": 0.561,
+      "coverBack": 0.63
+    },
+    {
+      "kind": "in",
+      "q": "কত বছর বয়সে বাচ্চাকে নামাজ শেখাতে হয়",
+      "gold": 122,
+      "predicted": 122,
+      "answered": false,
+      "score": 0.428,
+      "cover": 0.528,
+      "coverBack": 0.542
+    },
+    {
+      "kind": "in",
+      "q": "বাসায় কুকুর পালা যাবে",
+      "gold": 127,
+      "predicted": 127,
+      "answered": false,
+      "score": 0.734,
+      "cover": 0.621,
+      "coverBack": 1
+    },
+    {
+      "kind": "in",
+      "q": "সূরা ফাতিহা কোরআনের কত নম্বর সূরা",
+      "gold": 129,
+      "predicted": 129,
+      "answered": false,
+      "score": 0.479,
+      "cover": 0.531,
+      "coverBack": 0.654
+    },
+    {
+      "kind": "in",
+      "q": "মসজিদে ঢোকার দোয়া কি",
+      "gold": 130,
+      "predicted": 130,
+      "answered": false,
+      "score": 0.733,
+      "cover": 0.832,
+      "coverBack": 0.813
+    },
+    {
+      "kind": "in",
+      "q": "নতুন জামা পরার দোয়া",
+      "gold": 131,
+      "predicted": 131,
+      "answered": false,
+      "score": 0.52,
+      "cover": 0.692,
+      "coverBack": 0.735
+    },
+    {
+      "kind": "in",
+      "q": "জুমা মিস হলে কি করব",
+      "gold": 133,
+      "predicted": 133,
+      "answered": false,
+      "score": 0.465,
+      "cover": 1,
+      "coverBack": 0.559
+    },
+    {
+      "kind": "in",
+      "q": "মাসবুক বাকি নামাজ কিভাবে আদায় করবে",
+      "gold": 135,
+      "predicted": 16,
+      "answered": false,
+      "score": 0.393,
+      "cover": 0.461,
+      "coverBack": 0.485
+    },
+    {
+      "kind": "in",
+      "q": "স্বপ্নদোষে রোজা ভাঙে কিনা",
+      "gold": 136,
+      "predicted": 136,
+      "answered": false,
+      "score": 0.643,
+      "cover": 0.633,
+      "coverBack": 0.614
+    },
+    {
+      "kind": "in",
+      "q": "মহিলারা মসজিদে যেতে পারবে",
+      "gold": 138,
+      "predicted": 138,
+      "answered": false,
+      "score": 0.571,
+      "cover": 0.667,
+      "coverBack": 0.894
+    },
+    {
+      "kind": "in",
+      "q": "যাকাত না দেওয়ার শাস্তি কি",
+      "gold": 142,
+      "predicted": 142,
+      "answered": false,
+      "score": 0.379,
+      "cover": 1,
+      "coverBack": 0.568
+    },
+    {
+      "kind": "in",
+      "q": "ঋণ শোধের দোয়া কি",
+      "gold": 143,
+      "predicted": 58,
+      "answered": false,
+      "score": 0.304,
+      "cover": 0.387,
+      "coverBack": 0.647
+    },
+    {
+      "kind": "in",
+      "q": "বৃষ্টি হলে কোন দোয়া পড়ব",
+      "gold": 144,
+      "predicted": 144,
+      "answered": false,
+      "score": 0.388,
+      "cover": 0.656,
+      "coverBack": 0.672
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম ফজরে মোট কয় রাকাত ণামাজ পড়তে হয় জানাবেন",
+      "gold": 0,
+      "predicted": 6,
+      "answered": false,
+      "score": 0.468,
+      "cover": 0.597,
+      "coverBack": 0.617
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম যোহড়ের ওয়াক্তে কত রাকাত পড়তে হয় জানতে চাই ?",
+      "gold": 1,
+      "predicted": 6,
+      "answered": false,
+      "score": 0.296,
+      "cover": 0.587,
+      "coverBack": 0.445
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম আশর ওয়াক্তের ণামাজ মোট কত রাকাত জানাবেন",
+      "gold": 2,
+      "predicted": 6,
+      "answered": false,
+      "score": 0.393,
+      "cover": 0.448,
+      "coverBack": 0.617
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর মাগড়িবের ওয়াক্তে কয় রাকাত নামায জানাবেন",
+      "gold": 3,
+      "predicted": 6,
+      "answered": false,
+      "score": 0.268,
+      "cover": 0.535,
+      "coverBack": 0.445
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ইশার ওয়াক্তে মোট কত রাকাত পড়ব",
+      "gold": 4,
+      "predicted": 6,
+      "answered": false,
+      "score": 0.499,
+      "cover": 0.656,
+      "coverBack": 0.662
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন শূক্রবারের জুমায় কয় রাকাত ণামাজ পড়তে হয় জানাবেন",
+      "gold": 5,
+      "predicted": 106,
+      "answered": false,
+      "score": 0.308,
+      "cover": 0.299,
+      "coverBack": 0.589
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম পাঁচ ওয়াক্ত মিলে ফরয রাকাতের সংখ্যা কত ?",
+      "gold": 6,
+      "predicted": 6,
+      "answered": false,
+      "score": 0.203,
+      "cover": 0.585,
+      "coverBack": 0.783
+    },
+    {
+      "kind": "in-noisy",
+      "q": "বিতরের ণামায পড়ার পদ্ধতি বলুন দয়া করে বলুন",
+      "gold": 7,
+      "predicted": 7,
+      "answered": false,
+      "score": 0.23,
+      "cover": 0.348,
+      "coverBack": 0.449
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ওযূতে ফরয কাজ কয়টি ?",
+      "gold": 8,
+      "predicted": 8,
+      "answered": false,
+      "score": 0.497,
+      "cover": 0.439,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ওযূ করার সঠিক পদ্ধতি কি দয়া করে বলুন",
+      "gold": 9,
+      "predicted": 9,
+      "answered": false,
+      "score": 0.276,
+      "cover": 0.43,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন কোন কাজে ওযু নষ্ট হয়ে যায় প্লিজ",
+      "gold": 10,
+      "predicted": 10,
+      "answered": false,
+      "score": 0.364,
+      "cover": 0.361,
+      "coverBack": 0.647
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম পানী না থাকলে তায়াম্মূম করার পদ্ধতি ?",
+      "gold": 12,
+      "predicted": 12,
+      "answered": false,
+      "score": 0.689,
+      "cover": 0.573,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "সীজদায়ে সাহু দেওয়ার ণিয়ম দয়া করে বলুন",
+      "gold": 14,
+      "predicted": 134,
+      "answered": false,
+      "score": 0.332,
+      "cover": 0.621,
+      "coverBack": 0.582
+    },
+    {
+      "kind": "in-noisy",
+      "q": "মুসাফীর অবস্থায় কসর ণামাজের নিয়ম",
+      "gold": 15,
+      "predicted": 45,
+      "answered": false,
+      "score": 0.303,
+      "cover": 0.377,
+      "coverBack": 0.446
+    },
+    {
+      "kind": "in-noisy",
+      "q": "কাযা নামায আদায়েড় পদ্ধতি",
+      "gold": 16,
+      "predicted": 16,
+      "answered": false,
+      "score": 0.491,
+      "cover": 0.539,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর তাহায্জুদ কখন পড়তে হয়",
+      "gold": 17,
+      "predicted": 17,
+      "answered": false,
+      "score": 0.487,
+      "cover": 0.599,
+      "coverBack": 0.684
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন চাশতেড় নামায কখন পড়ব",
+      "gold": 18,
+      "predicted": 7,
+      "answered": false,
+      "score": 0.314,
+      "cover": 0.425,
+      "coverBack": 0.465
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন নামাজের মাকরূহ ও নীষিদ্ধ সময় কোনগুলো",
+      "gold": 19,
+      "predicted": 19,
+      "answered": false,
+      "score": 0.531,
+      "cover": 0.674,
+      "coverBack": 0.855
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন ঈদের শালাত আদায়ের পদ্ধতি জানাবেন",
+      "gold": 21,
+      "predicted": 21,
+      "answered": false,
+      "score": 0.516,
+      "cover": 0.579,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন অসুস্থ মানুষ বসে নামায পড়তে পাড়বে জানাবেন",
+      "gold": 24,
+      "predicted": 24,
+      "answered": false,
+      "score": 0.467,
+      "cover": 0.299,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "মাসীক চলাকালীন নামায পড়া যায় ?",
+      "gold": 25,
+      "predicted": 25,
+      "answered": false,
+      "score": 0.256,
+      "cover": 0.489,
+      "coverBack": 0.467
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম আজাণ শূনে কি জবাব দিব জানাবেন",
+      "gold": 26,
+      "predicted": 114,
+      "answered": false,
+      "score": 0.308,
+      "cover": 0.196,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম ফরজ নামাজের পরে কোন তাশবীহ পড়ব প্লিজ",
+      "gold": 27,
+      "predicted": 27,
+      "answered": false,
+      "score": 0.328,
+      "cover": 0.412,
+      "coverBack": 0.66
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন দড়ূদ ইব্রাহিম কি প্লিজ",
+      "gold": 28,
+      "predicted": 28,
+      "answered": false,
+      "score": 0.389,
+      "cover": 0.443,
+      "coverBack": 0.525
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন নামাযের সময় মোবাইল বেজে উঠলে নামাজ ভাঙবে ?",
+      "gold": 29,
+      "predicted": 123,
+      "answered": false,
+      "score": 0.214,
+      "cover": 0.209,
+      "coverBack": 0.546
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন নারী ও পুরুষের নামাযে কী পার্থক্য আছে ?",
+      "gold": 30,
+      "predicted": 30,
+      "answered": false,
+      "score": 0.35,
+      "cover": 0.425,
+      "coverBack": 0.41
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম কোণ কাজে রোযা নষ্ট হয়ে যায় প্লিজ",
+      "gold": 31,
+      "predicted": 31,
+      "answered": false,
+      "score": 0.324,
+      "cover": 0.318,
+      "coverBack": 0.602
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর ভূলবশত খেয়ে ফেললে রোযা ভাঙবে দয়া করে বলুন",
+      "gold": 32,
+      "predicted": 32,
+      "answered": false,
+      "score": 0.564,
+      "cover": 0.546,
+      "coverBack": 0.632
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর শেহেরি খাওয়ার শেষ সময় কখণ",
+      "gold": 33,
+      "predicted": 33,
+      "answered": false,
+      "score": 0.469,
+      "cover": 0.486,
+      "coverBack": 0.688
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর ইফতাড় করার সময় কোন দোয়া পড়ব জানাবেন",
+      "gold": 34,
+      "predicted": 132,
+      "answered": false,
+      "score": 0.302,
+      "cover": 0.325,
+      "coverBack": 0.539
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম ড়োযা রেখে টুথপেশ্ট দিয়ে দাঁত মাজা যাবে জানাবেন",
+      "gold": 36,
+      "predicted": 36,
+      "answered": false,
+      "score": 0.187,
+      "cover": 0.172,
+      "coverBack": 0.342
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম ড়োযা ভাঙার কাফফারা কত জানাবেন",
+      "gold": 37,
+      "predicted": 37,
+      "answered": false,
+      "score": 0.33,
+      "cover": 0.361,
+      "coverBack": 0.484
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম রোযার ফীদিয়া কি প্লিজ",
+      "gold": 38,
+      "predicted": 38,
+      "answered": false,
+      "score": 0.743,
+      "cover": 0.705,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম শাওয়ালের ৬টী রোযার ফজিলত প্লিজ",
+      "gold": 39,
+      "predicted": 39,
+      "answered": false,
+      "score": 0.343,
+      "cover": 0.578,
+      "coverBack": 0.568
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন আশূরার রোযা কবে রাখতে হয় প্লিজ",
+      "gold": 40,
+      "predicted": 40,
+      "answered": false,
+      "score": 0.749,
+      "cover": 0.673,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম আইয়ামে বিজের রোজা কোণ দিনগুলোতে দয়া করে বলুন",
+      "gold": 42,
+      "predicted": 42,
+      "answered": false,
+      "score": 0.707,
+      "cover": 0.633,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন কোণ দিনগূলোতে রোজা রাখা নিষেধ",
+      "gold": 44,
+      "predicted": 44,
+      "answered": false,
+      "score": 0.428,
+      "cover": 0.586,
+      "coverBack": 0.491
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর গড়্ভবতী নারী রোজা না রাখলে কি করবে দয়া করে বলুন",
+      "gold": 46,
+      "predicted": 46,
+      "answered": false,
+      "score": 0.56,
+      "cover": 0.606,
+      "coverBack": 0.681
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম ইতেকাফ কাকে বলে জানাবেন",
+      "gold": 47,
+      "predicted": 47,
+      "answered": false,
+      "score": 0.354,
+      "cover": 0.312,
+      "coverBack": 0.718
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর লাইলাতুল কদর কোণ রাতে ?",
+      "gold": 48,
+      "predicted": 48,
+      "answered": false,
+      "score": 0.751,
+      "cover": 0.719,
+      "coverBack": 0.845
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন সদকাতুল ফিতড় কত দিতে হয় ?",
+      "gold": 49,
+      "predicted": 49,
+      "answered": false,
+      "score": 0.204,
+      "cover": 0.365,
+      "coverBack": 0.229
+    },
+    {
+      "kind": "in-noisy",
+      "q": "রমজান মাসের ফজীলত কি জানাবেন",
+      "gold": 50,
+      "predicted": 50,
+      "answered": false,
+      "score": 0.553,
+      "cover": 0.732,
+      "coverBack": 0.645
+    },
+    {
+      "kind": "in-noisy",
+      "q": "জাকাত ফরজ হওয়ার নিসাব কত",
+      "gold": 51,
+      "predicted": 51,
+      "answered": false,
+      "score": 0.68,
+      "cover": 0.559,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন জাকাত শতকরা কত দীতে হয় জানাবেন",
+      "gold": 52,
+      "predicted": 51,
+      "answered": false,
+      "score": 0.124,
+      "cover": 0.376,
+      "coverBack": 0.521
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম যাকাত কাকে দেওয়া যায় প্লিজ",
+      "gold": 53,
+      "predicted": 53,
+      "answered": false,
+      "score": 0.118,
+      "cover": 0.258,
+      "coverBack": 0.386
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন পরিধানের গহনার যাকাত দিতে হবে ?",
+      "gold": 54,
+      "predicted": 54,
+      "answered": false,
+      "score": 0.373,
+      "cover": 0.606,
+      "coverBack": 0.346
+    },
+    {
+      "kind": "in-noisy",
+      "q": "মা বাবাকে জাকাত দেয়া যাবে কি জানাবেন",
+      "gold": 55,
+      "predicted": 111,
+      "answered": false,
+      "score": 0.555,
+      "cover": 0.771,
+      "coverBack": 0.628
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর ব্যাংকে রাখা টাকার উপর যাকাত দিতে হবে জানাবেন",
+      "gold": 56,
+      "predicted": 56,
+      "answered": false,
+      "score": 0.354,
+      "cover": 0.619,
+      "coverBack": 0.687
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর ঋণ থাকলে কি যাকাত দেওয়া লাগবে",
+      "gold": 58,
+      "predicted": 58,
+      "answered": false,
+      "score": 0.702,
+      "cover": 0.578,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন উমড়া পালনের নিয়ম দয়া করে বলুন",
+      "gold": 61,
+      "predicted": 114,
+      "answered": false,
+      "score": 0.17,
+      "cover": 0.128,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম হজের তালবিয়া কি জানাবেন",
+      "gold": 62,
+      "predicted": 62,
+      "answered": false,
+      "score": 0.653,
+      "cover": 0.541,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম কোরবাণীর পশুর বয়স কত লাগবে",
+      "gold": 64,
+      "predicted": 64,
+      "answered": false,
+      "score": 0.716,
+      "cover": 0.747,
+      "coverBack": 0.754
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন একটা গড়ূতে কয় ভাগ দেওয়া যায় জানাবেন",
+      "gold": 65,
+      "predicted": 65,
+      "answered": false,
+      "score": 0.223,
+      "cover": 0.467,
+      "coverBack": 0.658
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম কোড়বানী দেওয়ার সময় কখন",
+      "gold": 67,
+      "predicted": 67,
+      "answered": false,
+      "score": 0.382,
+      "cover": 0.469,
+      "coverBack": 0.659
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন আকীকা কখন দিতে হয় ?",
+      "gold": 68,
+      "predicted": 68,
+      "answered": false,
+      "score": 0.396,
+      "cover": 0.605,
+      "coverBack": 0.534
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর আল্লাহর কাছে শবচেয়ে প্রীয় নাম কোনটি ?",
+      "gold": 70,
+      "predicted": 70,
+      "answered": false,
+      "score": 0.729,
+      "cover": 0.792,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন কোরআনে সূরা কয়টি জানাবেন",
+      "gold": 71,
+      "predicted": 129,
+      "answered": false,
+      "score": 0.412,
+      "cover": 0.759,
+      "coverBack": 0.433
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন শর্বপ্রথম কোন আয়াত নাজীল হয় জানাবেন",
+      "gold": 72,
+      "predicted": 72,
+      "answered": false,
+      "score": 0.563,
+      "cover": 0.608,
+      "coverBack": 0.684
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আয়াতুল কুড়শি পড়ার ফজিলত জানাবেন",
+      "gold": 73,
+      "predicted": 73,
+      "answered": false,
+      "score": 0.298,
+      "cover": 0.503,
+      "coverBack": 0.628
+    },
+    {
+      "kind": "in-noisy",
+      "q": "শুক্রবার শূরা কাহফ পড়ার ফজিলত কী",
+      "gold": 75,
+      "predicted": 75,
+      "answered": false,
+      "score": 0.606,
+      "cover": 0.675,
+      "coverBack": 0.607
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ওযু ছাড়া কুড়আন ধরা যাবে জানাবেন",
+      "gold": 77,
+      "predicted": 77,
+      "answered": false,
+      "score": 0.494,
+      "cover": 0.654,
+      "coverBack": 0.762
+    },
+    {
+      "kind": "in-noisy",
+      "q": "কোরান পড়ার ফজিলত কি প্লিজ",
+      "gold": 78,
+      "predicted": 50,
+      "answered": false,
+      "score": 0.16,
+      "cover": 0.292,
+      "coverBack": 0.424
+    },
+    {
+      "kind": "in-noisy",
+      "q": "রাতে ঘুমের আগে কোণ দোয়া পড়ব জানাবেন",
+      "gold": 80,
+      "predicted": 80,
+      "answered": false,
+      "score": 0.746,
+      "cover": 0.766,
+      "coverBack": 0.908
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম ঘুম থেকে উঠে কোণ দোআ পড়ব ?",
+      "gold": 81,
+      "predicted": 81,
+      "answered": false,
+      "score": 0.327,
+      "cover": 0.459,
+      "coverBack": 0.637
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন খাবার খাওয়ার শূরুতে কোন দোআ জানাবেন",
+      "gold": 82,
+      "predicted": 82,
+      "answered": false,
+      "score": 0.48,
+      "cover": 0.761,
+      "coverBack": 0.618
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর খাবার খাওয়ার পরের দোয়া কি জানাবেন",
+      "gold": 83,
+      "predicted": 83,
+      "answered": false,
+      "score": 0.753,
+      "cover": 0.671,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন টয়লেটে যাওয়ার দোয়া জানাবেন",
+      "gold": 84,
+      "predicted": 86,
+      "answered": false,
+      "score": 0.421,
+      "cover": 0.52,
+      "coverBack": 0.52
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর ভ্ড়মণের দোয়া কী",
+      "gold": 85,
+      "predicted": 82,
+      "answered": false,
+      "score": 0.071,
+      "cover": 0.206,
+      "coverBack": 0.347
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম বাড়ী থেকে বের হওয়ার শময় দোয়া",
+      "gold": 86,
+      "predicted": 130,
+      "answered": false,
+      "score": 0.479,
+      "cover": 0.612,
+      "coverBack": 0.763
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম মা বাবার জণ্য দোয়া কী প্লিজ",
+      "gold": 87,
+      "predicted": 111,
+      "answered": false,
+      "score": 0.563,
+      "cover": 0.819,
+      "coverBack": 0.628
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম য্ঞান বাড়ানোড় দোয়া দয়া করে বলুন",
+      "gold": 89,
+      "predicted": 89,
+      "answered": false,
+      "score": 0.289,
+      "cover": 0.503,
+      "coverBack": 0.574
+    },
+    {
+      "kind": "in-noisy",
+      "q": "বিপদ থেকে বাঁচার দোয়া প্লিজ",
+      "gold": 90,
+      "predicted": 90,
+      "answered": false,
+      "score": 0.419,
+      "cover": 0.578,
+      "coverBack": 0.691
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম হাঁচিড় পর কী বলতে হয়",
+      "gold": 91,
+      "predicted": 144,
+      "answered": false,
+      "score": 0.16,
+      "cover": 0.256,
+      "coverBack": 0.439
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম রোগী দেখতে গেলে কী দোআ পড়ব",
+      "gold": 92,
+      "predicted": 92,
+      "answered": false,
+      "score": 0.486,
+      "cover": 0.544,
+      "coverBack": 0.532
+    },
+    {
+      "kind": "in-noisy",
+      "q": "মৃত্যূর খবর শুনলে কী বলতে হয় দয়া করে বলুন",
+      "gold": 94,
+      "predicted": 26,
+      "answered": false,
+      "score": 0.436,
+      "cover": 0.434,
+      "coverBack": 0.685
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন সকাল সণ্ধ্যায় কোন জিকির করব প্লিজ",
+      "gold": 95,
+      "predicted": 95,
+      "answered": false,
+      "score": 0.403,
+      "cover": 1,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন কালীমা তাইয়িবা কি",
+      "gold": 96,
+      "predicted": 96,
+      "answered": false,
+      "score": 0.709,
+      "cover": 1,
+      "coverBack": 0.536
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম ইসলামের রূকন কয়টি প্লিজ",
+      "gold": 97,
+      "predicted": 98,
+      "answered": false,
+      "score": 0.496,
+      "cover": 0.627,
+      "coverBack": 0.583
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম ণবী মূহাম্মদ কবে জন্মগ্রহণ করেন জানাবেন",
+      "gold": 99,
+      "predicted": 99,
+      "answered": false,
+      "score": 0.578,
+      "cover": 0.551,
+      "coverBack": 0.742
+    },
+    {
+      "kind": "in-noisy",
+      "q": "নবীজিড় পিতা মাতার নাম",
+      "gold": 100,
+      "predicted": 87,
+      "answered": false,
+      "score": 0.426,
+      "cover": 0.464,
+      "coverBack": 0.634
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন খূলাফায়ে রাশেদীন কারা ছীলেন",
+      "gold": 101,
+      "predicted": 101,
+      "answered": false,
+      "score": 0.446,
+      "cover": 0.431,
+      "coverBack": 0.654
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর কোরআণে কতযন নবীর নাম এসেছে প্লিজ",
+      "gold": 102,
+      "predicted": 102,
+      "answered": false,
+      "score": 0.719,
+      "cover": 0.689,
+      "coverBack": 0.902
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর হিজরি শণ কিভাবে শুরু হয়",
+      "gold": 104,
+      "predicted": 104,
+      "answered": false,
+      "score": 0.453,
+      "cover": 0.609,
+      "coverBack": 0.704
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর শবে বরাতে কি আমল করব ?",
+      "gold": 105,
+      "predicted": 105,
+      "answered": false,
+      "score": 0.328,
+      "cover": 0.533,
+      "coverBack": 0.622
+    },
+    {
+      "kind": "in-noisy",
+      "q": "তাকদীড় কাকে বলে দয়া করে বলুন",
+      "gold": 107,
+      "predicted": 115,
+      "answered": false,
+      "score": 0.169,
+      "cover": 0.247,
+      "coverBack": 0.361
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন বীবাহের শর্ত কী",
+      "gold": 108,
+      "predicted": 108,
+      "answered": false,
+      "score": 0.25,
+      "cover": 0.367,
+      "coverBack": 0.455
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন মোহড়াণা কত হতে হবে জানাবেন",
+      "gold": 109,
+      "predicted": 109,
+      "answered": false,
+      "score": 0.429,
+      "cover": 0.486,
+      "coverBack": 0.577
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর ইদ্দতের শময় কত দীন জানাবেন",
+      "gold": 110,
+      "predicted": 110,
+      "answered": false,
+      "score": 0.576,
+      "cover": 0.746,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "পীতা মাতার হক কি কি দয়া করে বলুন",
+      "gold": 111,
+      "predicted": 87,
+      "answered": false,
+      "score": 0.547,
+      "cover": 0.658,
+      "coverBack": 0.634
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্রতিবেশীর অধিকার কী ?",
+      "gold": 112,
+      "predicted": 112,
+      "answered": false,
+      "score": 0.287,
+      "cover": 0.379,
+      "coverBack": 0.476
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর গীবত কাকে বলে",
+      "gold": 113,
+      "predicted": 113,
+      "answered": false,
+      "score": 0.417,
+      "cover": 0.296,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন শালামের জবাব দেওয়া কী ওয়াজিব জানাবেন",
+      "gold": 114,
+      "predicted": 114,
+      "answered": false,
+      "score": 0.545,
+      "cover": 0.51,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর শিগাড়েট খাওয়া কি হারাম জানাবেন",
+      "gold": 116,
+      "predicted": 115,
+      "answered": false,
+      "score": 0.422,
+      "cover": 0.505,
+      "coverBack": 0.603
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম শদকায়ে যারিয়া কাকে বলে",
+      "gold": 117,
+      "predicted": 117,
+      "answered": false,
+      "score": 0.612,
+      "cover": 0.476,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন মৃত মা বাবার জন্য কী করতে পারী ?",
+      "gold": 118,
+      "predicted": 111,
+      "answered": false,
+      "score": 0.383,
+      "cover": 0.417,
+      "coverBack": 0.628
+    },
+    {
+      "kind": "in-noisy",
+      "q": "তওবা কড়ার নিয়ম কি",
+      "gold": 119,
+      "predicted": 119,
+      "answered": false,
+      "score": 0.352,
+      "cover": 0.483,
+      "coverBack": 1
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম হালাল রুযীর গুরুত্ব কি জানাবেন",
+      "gold": 120,
+      "predicted": 120,
+      "answered": false,
+      "score": 0.361,
+      "cover": 0.561,
+      "coverBack": 0.63
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন কত বছর বয়শে বাচ্চাকে নামাজ শেখাতে হয় প্লিজ",
+      "gold": 122,
+      "predicted": 122,
+      "answered": false,
+      "score": 0.428,
+      "cover": 0.528,
+      "coverBack": 0.542
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম ড়াগ নিয়ন্ত্রণ করার উপায় প্লিজ",
+      "gold": 123,
+      "predicted": 123,
+      "answered": false,
+      "score": 0.566,
+      "cover": 0.582,
+      "coverBack": 0.69
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন ছেলেড়া সোনার আংটী পরতে পারবে ?",
+      "gold": 126,
+      "predicted": 126,
+      "answered": false,
+      "score": 0.64,
+      "cover": 0.741,
+      "coverBack": 0.809
+    },
+    {
+      "kind": "in-noisy",
+      "q": "বাসায় কূকুড় পালা যাবে ?",
+      "gold": 127,
+      "predicted": 127,
+      "answered": false,
+      "score": 0.253,
+      "cover": 0.342,
+      "coverBack": 0.333
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম শূরা ফাতীহা কোরআনের কত নম্বর সূরা প্লিজ",
+      "gold": 129,
+      "predicted": 129,
+      "answered": false,
+      "score": 0.479,
+      "cover": 0.531,
+      "coverBack": 0.654
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর মসজীদে ঢোকার দোয়া কী জানাবেন",
+      "gold": 130,
+      "predicted": 130,
+      "answered": false,
+      "score": 0.733,
+      "cover": 0.832,
+      "coverBack": 0.813
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন নতূন জামা পরার দোআ ?",
+      "gold": 131,
+      "predicted": 131,
+      "answered": false,
+      "score": 0.52,
+      "cover": 0.692,
+      "coverBack": 0.735
+    },
+    {
+      "kind": "in-noisy",
+      "q": "হুজুর জূমা মিস হলে কী করব দয়া করে বলুন",
+      "gold": 133,
+      "predicted": 133,
+      "answered": false,
+      "score": 0.465,
+      "cover": 1,
+      "coverBack": 0.559
+    },
+    {
+      "kind": "in-noisy",
+      "q": "মাসবুক বাকী নামায কিভাবে আদায় করবে দয়া করে বলুন",
+      "gold": 135,
+      "predicted": 16,
+      "answered": false,
+      "score": 0.393,
+      "cover": 0.461,
+      "coverBack": 0.485
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন স্বপ্নদোষে রোযা ভাঙে কীনা জানাবেন",
+      "gold": 136,
+      "predicted": 136,
+      "answered": false,
+      "score": 0.643,
+      "cover": 0.633,
+      "coverBack": 0.614
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম মহিলারা মসজিদে যেতে পারবে জানাবেন",
+      "gold": 138,
+      "predicted": 138,
+      "answered": false,
+      "score": 0.571,
+      "cover": 0.667,
+      "coverBack": 0.894
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন অগ্ড়িম যাকাত দেওয়া যাবে কি",
+      "gold": 141,
+      "predicted": 141,
+      "answered": false,
+      "score": 0.146,
+      "cover": 0.258,
+      "coverBack": 0.305
+    },
+    {
+      "kind": "in-noisy",
+      "q": "আসসালামু আলাইকুম জাকাত না দেওয়ার শাস্তি কী জানাবেন",
+      "gold": 142,
+      "predicted": 142,
+      "answered": false,
+      "score": 0.379,
+      "cover": 1,
+      "coverBack": 0.568
+    },
+    {
+      "kind": "in-noisy",
+      "q": "ভাই একটু বলবেন ঋণ শোধেড় দোআ কি জানাবেন",
+      "gold": 143,
+      "predicted": 58,
+      "answered": false,
+      "score": 0.272,
+      "cover": 0.336,
+      "coverBack": 0.647
+    },
+    {
+      "kind": "in-noisy",
+      "q": "প্লিজ জানাবেন বৃষ্টি হলে কোণ দোয়া পড়ব",
+      "gold": 144,
+      "predicted": 144,
+      "answered": false,
+      "score": 0.388,
+      "cover": 0.656,
+      "coverBack": 0.672
+    }
+  ],
+  "versions": [
+    {
+      "version": "v1",
+      "topics": 37,
+      "entries": 327,
+      "coverage": 0.06164383561643835,
+      "noisyCoverage": 0.0547945205479452,
+      "falseAnswerNeg": 0,
+      "unseenAnswered": 0,
+      "unseenTotal": 218,
+      "llmCallsAvoided": 0.036585365853658534
+    },
+    {
+      "version": "v2",
+      "topics": 73,
+      "entries": 643,
+      "coverage": 0.1506849315068493,
+      "noisyCoverage": 0.11643835616438356,
+      "falseAnswerNeg": 0,
+      "unseenAnswered": 0,
+      "unseenTotal": 146,
+      "llmCallsAvoided": 0.08943089430894309
+    },
+    {
+      "version": "v3",
+      "topics": 110,
+      "entries": 952,
+      "coverage": 0.23972602739726026,
+      "noisyCoverage": 0.1917808219178082,
+      "falseAnswerNeg": 0,
+      "unseenAnswered": 0,
+      "unseenTotal": 72,
+      "llmCallsAvoided": 0.14227642276422764
+    },
+    {
+      "version": "v4",
+      "topics": 146,
+      "entries": 1261,
+      "coverage": 0.2945205479452055,
+      "noisyCoverage": 0.2328767123287671,
+      "falseAnswerNeg": 0,
+      "unseenAnswered": 0,
+      "unseenTotal": 0,
+      "llmCallsAvoided": 0.17479674796747968
+    }
+  ],
+  "scale": [
+    {
+      "rows": 500,
+      "entries": 434,
+      "trainMs": 15,
+      "queryMs": 0.33
+    },
+    {
+      "rows": 1000,
+      "entries": 769,
+      "trainMs": 28,
+      "queryMs": 0.5
+    },
+    {
+      "rows": 2000,
+      "entries": 1233,
+      "trainMs": 49,
+      "queryMs": 0.92
+    },
+    {
+      "rows": 5000,
+      "entries": 2149,
+      "trainMs": 104,
+      "queryMs": 1.49
+    },
+    {
+      "rows": 10000,
+      "entries": 3069,
+      "trainMs": 187,
+      "queryMs": 2.25
+    }
+  ],
+  "replay": {
+    "n": 500,
+    "correct": 444,
+    "wrong": 0,
+    "coverage": 0.888
+  },
+  "intervals": {
+    "coverage": [
+      0.2266126552337415,
+      0.37296449824032724
+    ],
+    "noisyCoverage": [
+      0.17170339585737796,
+      0.3077469036589113
+    ],
+    "falseAnswerNeg": [
+      0,
+      0.03699480747600191
+    ],
+    "precision": [
+      0.9179874299767727,
+      1.0000000000000002
+    ],
+    "noGuardFalseNeg": [
+      0.06254131955225124,
+      0.18631463027903025
+    ]
+  },
+  "noisyExamples": [
+    "আসসালামু আলাইকুম ফজরে মোট কয় রাকাত ণামাজ পড়তে হয় জানাবেন",
+    "আসসালামু আলাইকুম যোহড়ের ওয়াক্তে কত রাকাত পড়তে হয় জানতে চাই ?",
+    "আসসালামু আলাইকুম আশর ওয়াক্তের ণামাজ মোট কত রাকাত জানাবেন",
+    "হুজুর মাগড়িবের ওয়াক্তে কয় রাকাত নামায জানাবেন",
+    "ইশার ওয়াক্তে মোট কত রাকাত পড়ব",
+    "ভাই একটু বলবেন শূক্রবারের জুমায় কয় রাকাত ণামাজ পড়তে হয় জানাবেন",
+    "আসসালামু আলাইকুম পাঁচ ওয়াক্ত মিলে ফরয রাকাতের সংখ্যা কত ?",
+    "বিতরের ণামায পড়ার পদ্ধতি বলুন দয়া করে বলুন"
+  ]
+}

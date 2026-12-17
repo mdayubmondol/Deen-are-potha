@@ -34,8 +34,8 @@ export default function Sidebar({ onClose }) {
           <div key={group.title}>
             <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-faint">{group.title}</p>
             <ul className="space-y-1">
-              {group.items.map(({ label, href, icon: Icon, external }) => {
-                const active = href === '/dashboard' ? pathname === href : pathname.startsWith(href);
+              {group.items.map(({ label, href, icon: Icon, external, exact }) => {
+                const active = exact || href === '/dashboard' ? pathname === href : pathname.startsWith(href);
                 return (
                   <li key={href}>
                     <Link

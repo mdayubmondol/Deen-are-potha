@@ -62,8 +62,9 @@ export default function DeenChat() {
         router.push(`/login?from=${encodeURIComponent(`/deen-ai?q=${question}`)}`);
         return;
       }
-      const data = await res.json();
-      if (!data.success) throw new Error(data.message);
+      // A host timeout or crash page is HTML, not JSON
+      const data = await res.json().catch(() => null);
+      if (!data?.success) throw new Error(data?.message || 'সার্ভার থেকে উত্তর পাওয়া যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।');
       setMessages([...next, { role: 'model', text: data.data.text }]);
       loadHistory();
     } catch (err) {
@@ -77,9 +78,12 @@ export default function DeenChat() {
   useEffect(() => {
     const q = params.get('q');
     if (!q || askedFromLink.current) return;
-    askedFromLink.current = true;
-    router.replace('/deen-ai', { scroll: false });
-    const id = setTimeout(() => send(q), 0);
+    // Marked as asked inside the timer: React's dev double-mount cancels the first timer
+    const id = setTimeout(() => {
+      askedFromLink.current = true;
+      router.replace('/deen-ai', { scroll: false });
+      send(q);
+    }, 0);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once for the link's question
   }, [params]);

@@ -4,7 +4,7 @@
 import { Fragment } from 'react';
 
 const TABLE_ROW = /^\s*\|.*\|\s*$/;
-const TABLE_DIVIDER = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+const TABLE_DIVIDER = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 const BULLET = /^\s*[-*•]\s+/;
 const NUMBERED = /^\s*(\d+)[.)]\s+/;
 const HEADING = /^\s*#{1,6}\s+/;
@@ -37,13 +37,18 @@ export default function AiAnswer({ text = '' }) {
       i += 1;
       continue;
     }
-    // Table: header row, divider, body rows
-    if (TABLE_ROW.test(line) && TABLE_DIVIDER.test(lines[i + 1] || '')) {
-      const head = cells(line);
+    // Table: header row, divider, body rows. Models also send rows with no (or a misplaced) divider:
+    // those become a table without a header. Every pass must move `i` on, or the page freezes.
+    if (TABLE_ROW.test(line)) {
+      const hasHead = !TABLE_DIVIDER.test(line) && TABLE_DIVIDER.test(lines[i + 1] || '');
+      const head = hasHead ? cells(line) : [];
       const body = [];
-      i += 2;
-      while (i < lines.length && TABLE_ROW.test(lines[i])) body.push(cells(lines[i++]));
-      blocks.push({ type: 'table', head, body });
+      i += hasHead ? 2 : 0;
+      while (i < lines.length && TABLE_ROW.test(lines[i])) {
+        if (!TABLE_DIVIDER.test(lines[i])) body.push(cells(lines[i]));
+        i += 1;
+      }
+      if (head.length || body.length) blocks.push({ type: 'table', head, body });
       continue;
     }
     if (HEADING.test(line)) {
@@ -87,9 +92,11 @@ export default function AiAnswer({ text = '' }) {
           return (
             <div key={key} className="overflow-x-auto rounded-xl border border-line/10">
               <table className="w-full text-left text-sm">
-                <thead className="bg-brand-50 dark:bg-brand-900/30">
-                  <tr>{b.head.map((c, j) => <th key={j} className="px-3 py-2 font-bold text-ink">{inline(c, `${key}-h${j}`)}</th>)}</tr>
-                </thead>
+                {b.head.length > 0 && (
+                  <thead className="bg-brand-50 dark:bg-brand-900/30">
+                    <tr>{b.head.map((c, j) => <th key={j} className="px-3 py-2 font-bold text-ink">{inline(c, `${key}-h${j}`)}</th>)}</tr>
+                  </thead>
+                )}
                 <tbody>
                   {b.body.map((row, r) => (
                     <tr key={r} className="border-t border-line/10">
